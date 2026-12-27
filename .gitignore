@@ -1,0 +1,9 @@
+/fieldtrace
+*.exe
+.data/
+__pycache__/
+*.test
+*.zip
+journal5/
+.env
+.env.*
