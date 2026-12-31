@@ -1,0 +1,149 @@
+apiVersion: v1
+kind: Service
+metadata: {name: ft38-api, namespace: fieldtrace}
+spec:
+  selector: {app: ft38-api}
+  ports:
+    - {name: http, port: 18535, targetPort: 18535}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ft38-api, namespace: fieldtrace}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ft38-api}}
+  template:
+    metadata: {labels: {app: ft38-api, instance: fieldtrace}}
+    spec:
+      terminationGracePeriodSeconds: 35
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: runtime
+        image: fieldtrace/runtime:release40
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        command: ["/usr/local/bin/ft38","api"]
+        env:
+        - name: FT_DATABASE_URL
+          valueFrom: {secretKeyRef: {name: ft38-app, key: FT_DATABASE_URL}}
+        - name: FT_AMQP_URL
+          valueFrom: {secretKeyRef: {name: ft38-app, key: FT_AMQP_URL}}
+        - {name: FT_QUEUE, value: fieldtrace.release40.tasks}
+        - {name: FT_LAB, value: "0"}
+        - {name: FT_CAPACITY, value: "16"}
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        - {name: FT_TRACE_DIR, value: "/traces/$(POD_NAME)"}
+        - {name: GOMAXPROCS, value: "2"}
+        ports: [{containerPort: 18535, name: http}]
+        resources:
+          requests: {cpu: 70m, memory: 48Mi}
+          limits: {cpu: 500m, memory: 160Mi}
+        startupProbe:
+          httpGet: {path: /startup, port: http}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 65
+        readinessProbe:
+          httpGet: {path: /ready, port: http}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 2
+        livenessProbe:
+          httpGet: {path: /live, port: http}
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 5
+        volumeMounts:
+        - {name: otel, mountPath: /traces}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: otel
+        persistentVolumeClaim: {claimName: ft38-traces}
+      - name: tmp
+        emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ft38-worker, namespace: fieldtrace}
+spec:
+  replicas: 2
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ft38-worker}}
+  template:
+    metadata: {labels: {app: ft38-worker, instance: fieldtrace}}
+    spec:
+      terminationGracePeriodSeconds: 35
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: runtime
+        image: fieldtrace/runtime:release40
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        command: ["/usr/local/bin/ft38","worker"]
+        env:
+        - name: FT_DATABASE_URL
+          valueFrom: {secretKeyRef: {name: ft38-app, key: FT_DATABASE_URL}}
+        - name: FT_AMQP_URL
+          valueFrom: {secretKeyRef: {name: ft38-app, key: FT_AMQP_URL}}
+        - {name: FT_QUEUE, value: fieldtrace.release40.tasks}
+        - {name: FT_LAB, value: "0"}
+        - {name: FT_CAPACITY, value: "16"}
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        - {name: FT_TRACE_DIR, value: "/traces/$(POD_NAME)"}
+        - {name: GOMAXPROCS, value: "2"}
+        - {name: FT_WORKER_ID, value: "$(POD_NAME)"}
+        - {name: FT_PYTHON, value: "/usr/local/bin/python"}
+        - {name: FT38_MOCK_MS, value: "0"}
+        - {name: FT37_SCOPE, value: cloud38}
+        - name: FT37_KEY
+          valueFrom: {secretKeyRef: {name: ft38-app, key: FT37_KEY}}
+        ports: [{containerPort: 18536, name: http}]
+        resources:
+          requests: {cpu: 250m, memory: 300Mi}
+          limits: {cpu: 1300m, memory: 790Mi}
+        startupProbe:
+          httpGet: {path: /startup, port: http}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 65
+        readinessProbe:
+          httpGet: {path: /ready, port: http}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 2
+        livenessProbe:
+          httpGet: {path: /live, port: http}
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 5
+        volumeMounts:
+        - {name: otel, mountPath: /traces}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: otel
+        persistentVolumeClaim: {claimName: ft38-traces}
+      - name: tmp
+        emptyDir: {sizeLimit: 64Mi}

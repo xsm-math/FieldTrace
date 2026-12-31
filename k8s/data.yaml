@@ -1,0 +1,156 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: ft38-create-user, namespace: fieldtrace}
+data:
+  10-init.sh: |
+    psql -v ON_ERROR_STOP=1 --username postgres --dbname fieldtrace <<'SQL'
+    \getenv app_password FT38_DB_APP
+    CREATE ROLE fieldtrace LOGIN PASSWORD :'app_password';
+    ALTER DATABASE fieldtrace OWNER TO fieldtrace;
+    GRANT CREATE ON SCHEMA public TO fieldtrace;
+    SQL
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ft38-pg, namespace: fieldtrace}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard
+  resources:
+    requests: {storage: 700Mi}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ft38-mq, namespace: fieldtrace}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard
+  resources:
+    requests: {storage: 400Mi}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ft38-traces, namespace: fieldtrace}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard
+  resources:
+    requests: {storage: 200Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ft38-pg, namespace: fieldtrace}
+spec:
+  selector: {app: ft38-pg}
+  ports:
+    - {name: db, port: 5432, targetPort: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: ft38-pg, namespace: fieldtrace}
+spec:
+  replicas: 1
+  serviceName: ft38-pg
+  selector: {matchLabels: {app: ft38-pg}}
+  template:
+    metadata: {labels: {app: ft38-pg, instance: fieldtrace}}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      enableServiceLinks: false
+      containers:
+      - name: pg
+        imagePullPolicy: Never
+        image: fieldtrace-cache/postgres:f67ed0fd7192
+        args: ["-c","shared_buffers=32MB","-c","max_connections=70","-c","work_mem=2MB"]
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom: {secretKeyRef: {name: ft38-db, key: POSTGRES_PASSWORD}}
+        - name: FT38_DB_APP
+          valueFrom: {secretKeyRef: {name: ft38-db, key: FT38_DB_APP}}
+        - {name: POSTGRES_DB, value: fieldtrace}
+        - {name: PGDATA, value: /var/lib/postgresql/data/db}
+        ports: [{name: db, containerPort: 5432}]
+        resources:
+          requests: {cpu: 125m, memory: 96Mi}
+          limits: {cpu: 850m, memory: 360Mi}
+        startupProbe:
+          exec: {command: ["pg_isready","-h","127.0.0.1","-d","fieldtrace","-U","postgres"]}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 65
+        readinessProbe:
+          exec: {command: ["pg_isready","-h","127.0.0.1","-d","fieldtrace","-U","postgres"]}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 2
+        livenessProbe:
+          exec: {command: ["pg_isready","-h","127.0.0.1","-d","fieldtrace","-U","postgres"]}
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 5
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+        - {name: init, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: ft38-pg}
+      - name: init
+        configMap: {name: ft38-create-user}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ft38-mq, namespace: fieldtrace}
+spec:
+  selector: {app: ft38-mq}
+  ports:
+    - {name: amqp, port: 5672, targetPort: 5672}
+    - {name: stats, port: 15672, targetPort: 15672}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: ft38-mq, namespace: fieldtrace}
+spec:
+  replicas: 1
+  serviceName: ft38-mq
+  selector: {matchLabels: {app: ft38-mq}}
+  template:
+    metadata: {labels: {app: ft38-mq, instance: fieldtrace}}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      enableServiceLinks: false
+      containers:
+      - name: mq
+        imagePullPolicy: Never
+        image: fieldtrace-cache/rabbitmq:e12db702726f
+        env:
+        - {name: RABBITMQ_DEFAULT_USER, value: fieldtrace}
+        - name: RABBITMQ_DEFAULT_PASS
+          valueFrom: {secretKeyRef: {name: ft38-mq, key: RABBITMQ_DEFAULT_PASS}}
+        - {name: RABBITMQ_DEFAULT_VHOST, value: fieldtrace}
+        - {name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS, value: "+S 2:2 +A 4"}
+        ports: [{name: amqp, containerPort: 5672},{name: stats, containerPort: 15672}]
+        resources:
+          requests: {cpu: 125m, memory: 150Mi}
+          limits: {cpu: 750m, memory: 440Mi}
+        startupProbe:
+          tcpSocket: {port: amqp}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 65
+        readinessProbe:
+          tcpSocket: {port: stats}
+          periodSeconds: 2
+          timeoutSeconds: 3
+          failureThreshold: 2
+        livenessProbe:
+          tcpSocket: {port: amqp}
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 5
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/rabbitmq}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: ft38-mq}

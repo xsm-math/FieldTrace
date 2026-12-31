@@ -1,0 +1,24 @@
+name: Verify standalone release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify tracked files and exercise both profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          tree="$(mktemp -d)"
+          git archive HEAD | tar -x -C "$tree"
+          cd "$tree"
+          python3 -B scan.py .
+          python3 -B rights.py
+          python3 -B ft.py reproduce --fresh
+          python3 -B ft.py reproduce --lab --offline

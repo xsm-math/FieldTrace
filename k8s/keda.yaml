@@ -1,0 +1,34 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata: {name: ft38-auth, namespace: fieldtrace}
+spec:
+  secretTargetRef:
+    - {parameter: host, name: ft38-keda, key: host}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: ft38-jobs, namespace: fieldtrace}
+spec:
+  scaleTargetRef: {name: ft38-worker}
+  pollingInterval: 2
+  minReplicaCount: 1
+  maxReplicaCount: 2
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+        scaleDown:
+          stabilizationWindowSeconds: 15
+          policies:
+            - {type: Pods, value: 1, periodSeconds: 15}
+  triggers:
+    - type: rabbitmq
+      metadata:
+        queueName: fieldtrace.release40.tasks
+        vhostName: fieldtrace
+        mode: QueueLength
+        protocol: http
+        value: "2"
+        excludeUnacknowledged: "false"
+      authenticationRef: {name: ft38-auth}

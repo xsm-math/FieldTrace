@@ -1,0 +1,119 @@
+x-env: &env
+  FT_DATABASE_URL: postgresql://fieldtrace:${FT_APP_PW:?}@pg:5432/fieldtrace?sslmode=disable
+  FT_AMQP_URL: amqp://fieldtrace:${FT_MQ_PW:?}@mq:5672/fieldtrace
+  FT_QUEUE: fieldtrace.jobs
+  FT37_SCOPE: cloud40
+  FT_LAB: "${FT_TEST_SWITCH:-0}"
+  FT_CAPACITY: "16"
+  GOMAXPROCS: "2"
+x-runtime: &runtime
+  image: ${FT_IMAGE:?}
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,mode=1777"]
+  stop_grace_period: 35s
+  networks: [data]
+  volumes: [traces:/traces]
+  depends_on:
+    pg: {condition: service_healthy}
+    mq: {condition: service_healthy}
+services:
+  pg:
+    image: fieldtrace-cache/postgres:f67ed0fd7192
+    pull_policy: never
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        printf '%s\n' "$$FT_INIT_SQL" > /docker-entrypoint-initdb.d/10-init.sql
+        chmod 0444 /docker-entrypoint-initdb.d/10-init.sql
+        unset FT_INIT_SQL
+        exec docker-entrypoint.sh "$$@"
+      - init
+    command: ["postgres","-c","shared_buffers=32MB","-c","max_connections=70","-c","work_mem=2MB"]
+    environment:
+      POSTGRES_PASSWORD: ${FT_ROOT_PW:?}
+      FT_APP_PW: ${FT_APP_PW:?}
+      POSTGRES_DB: fieldtrace
+      FT_INIT_SQL: ${FT_INIT_SQL:?}
+    volumes: ["store:/var/lib/postgresql/data"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-d","fieldtrace","-U","postgres"]
+      interval: 3s
+      retries: 30
+    mem_limit: 400m
+  mq:
+    image: fieldtrace-cache/rabbitmq:e12db702726f
+    pull_policy: never
+    hostname: ft-mq
+    environment:
+      RABBITMQ_DEFAULT_USER: fieldtrace
+      RABBITMQ_DEFAULT_PASS: ${FT_MQ_PW:?}
+      RABBITMQ_DEFAULT_VHOST: fieldtrace
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +A 4"
+    volumes: [queue:/var/lib/rabbitmq]
+    networks: [data]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 8s
+      timeout: 6s
+      retries: 20
+    mem_limit: 540m
+  migrate:
+    <<: *runtime
+    profiles: [setup]
+    environment: *env
+    command: ["sh","-ec","ft38 migrate && exec python -B -m cloud38.graph --setup"]
+    mem_limit: 580m
+  api:
+    <<: *runtime
+    environment:
+      <<: *env
+      FT_ALLOW_QWEN: "${FT_MODEL:-0}"
+      FT_TRACE_DIR: /traces/api
+    command: ["ft38","api"]
+    networks: [data,front]
+    ports: ["127.0.0.1:${FT_PORT:?}:18535"]
+    mem_limit: 160m
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:18535/ready',timeout=3)"]
+      interval: 8s
+      timeout: 5s
+      retries: 12
+  worker:
+    <<: *runtime
+    environment:
+      <<: *env
+      FT37_KEY: ${FT_VOTE_KEY:?}
+      FT_PYTHON: /usr/local/bin/python
+      FT38_MODEL_URL: http://ft38-model:18376/v1
+      FT38_LINK_KEY: ${FT_WORKER_KEY:?}
+      FT38_MOCK_MS: "350"
+    command: ["sh","-ec",'export FT_WORKER_ID="w-$$HOSTNAME" FT_TRACE_DIR="/traces/$$HOSTNAME"; exec ft38 worker']
+    mem_limit: 780m
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:18536/ready',timeout=3)"]
+      interval: 8s
+      timeout: 5s
+      retries: 15
+  ft38-model:
+    <<: *runtime
+    profiles: [local-model]
+    environment:
+      FT_BRIDGE: compose
+      FT38_LINK_KEY: ${FT_MASTER:?}
+    networks: [data,front]
+    command: ["python","-B","-m","cloud38.model_link","hub"]
+    ports: ["127.0.0.1:18378:18377"]
+    mem_limit: 128m
+    init: true
+networks:
+  data: {internal: true}
+  front: {}
+volumes:
+  store: {}
+  queue: {}
+  traces: {}

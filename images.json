@@ -1,0 +1,34 @@
+{
+  "golang": {
+    "config": "sha256:4446251c4078a7f4e9fe39d49e3c09057adb6b72288dcf640103d85ec8f2d3d8",
+    "digest": "sha256:bb0124fdd77229d64a02467c0767f5b4f5909e3a16698c50044e5c9c972eddc5",
+    "index": "sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa",
+    "local": "fieldtrace-cache/golang:4446251c4078",
+    "size": 75426161,
+    "tag": "1.27.5-alpine"
+  },
+  "postgres": {
+    "config": "sha256:f67ed0fd71923a18e1e67a6a1a3592056b3b85616fdff9c8dc17ef2ea0ebc729",
+    "digest": "sha256:a21b89cba8b1d2fde2c32d6bf5b50d540ab370ac05e93dfc63ad36a8893341ae",
+    "index": "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+    "local": "fieldtrace-cache/postgres:f67ed0fd7192",
+    "size": 119000345,
+    "tag": "16.16-alpine"
+  },
+  "python": {
+    "config": "sha256:2257b5221f82e75e6dc53c8bd26c29fcd62ec335d7e0fe08794c6bde4e482af8",
+    "digest": "sha256:998acd06f485adfd6890e3e15a4b542543e0cf22ff904310095da328a5e3e561",
+    "index": "sha256:82bc3c539b8813ada9d68c63b40158fa002f7f33de9bf3312a3dfdc0620dff56",
+    "local": "fieldtrace-cache/python:2257b5221f82",
+    "size": 44811510,
+    "tag": "3.14.7-slim-bookworm"
+  },
+  "rabbitmq": {
+    "config": "sha256:e12db702726f21c3f90cebd1b293551d772580df03b70a71e06210830f1a5066",
+    "digest": "sha256:7e11e046e03cf24e5af9bdda9632bcc3858bf88d42b0b2e966d92e5aa3ef574a",
+    "index": "sha256:83234e1db7e689cc6cdc0bc1f2d05ca73262f172d5755964d02231332a996794",
+    "local": "fieldtrace-cache/rabbitmq:e12db702726f",
+    "size": 94987759,
+    "tag": "4.4.2-management-alpine"
+  }
+}

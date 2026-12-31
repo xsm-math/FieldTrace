@@ -1,0 +1,29 @@
+FieldTrace
+Copyright 2026 FieldTrace contributors
+
+FieldTrace is an independent project. No endorsement by upstream contributors
+or model providers is implied. The Apache License 2.0 applies to FieldTrace's
+own code, documentation and contributions to the derived data, to the extent
+the contributors hold rights. Third-party rights and notices are preserved.
+
+The schema projections, evidence coordinates and Chinese search aliases are
+modified, structured representations derived from the following projects.
+They are not original upstream source files. The build restores registered
+snippets and evidence lines only for local verification. See DATA_PROVENANCE.md
+and third_party/inventory.json for versions, licenses, authors and changes.
+
+Coze Studio (coze-dev/coze-studio)
+Copyright 2025 coze-dev Authors
+
+Nightingale (ccfos/nightingale)
+Copyright CCF ODC.
+
+Apache DevLake
+Copyright 2022-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (https://www.apache.org/).
+
+Qwen/Qwen4-35B-A3B and unsloth/Qwen4-35B-A3B-GGUF
+Copyright 2026 Alibaba Cloud
+The tokenizer is fetched separately. Model weights are not distributed.

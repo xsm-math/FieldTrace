@@ -1,0 +1,2058 @@
+{
+  "components": [
+    {
+      "basis": "Classifier",
+      "elf_files": [],
+      "file": "aiosqlite-0.22.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "aiosqlite",
+      "notices": [
+        {
+          "file": "texts/ab0c171dc3ef8bf325a84bb77d855421f2611335ddf6e08816b2922c4edc0f76.txt",
+          "member": "aiosqlite-0.22.1.dist-info/licenses/LICENSE",
+          "sha256": "ab0c171dc3ef8bf325a84bb77d855421f2611335ddf6e08816b2922c4edc0f76"
+        }
+      ],
+      "sha256": "21c002eb13823fad740196c5a2e9d8e62f6243bd9e7e4a1f87fb5e44ecb4fceb",
+      "source": "https://pypi.org/project/aiosqlite/0.22.1/",
+      "spdx": "MIT",
+      "version": "0.22.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "annotated_types-0.8.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "annotated-types",
+      "notices": [
+        {
+          "file": "texts/fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d.txt",
+          "member": "annotated_types-0.8.0.dist-info/licenses/LICENSE",
+          "sha256": "fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d"
+        }
+      ],
+      "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "source": "https://pypi.org/project/annotated-types/0.8.0/",
+      "spdx": "MIT",
+      "version": "0.8.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "anyio-4.16.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "anyio",
+      "notices": [
+        {
+          "file": "texts/5361ac9dc58f2ef5fd2e9b09c68297c17f04950909bbc8023bdb82eacf22c2b0.txt",
+          "member": "anyio-4.16.0.dist-info/licenses/LICENSE",
+          "sha256": "5361ac9dc58f2ef5fd2e9b09c68297c17f04950909bbc8023bdb82eacf22c2b0"
+        }
+      ],
+      "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+      "source": "https://pypi.org/project/anyio/4.16.0/",
+      "spdx": "MIT",
+      "version": "4.16.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "attrs-26.1.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "attrs",
+      "notices": [
+        {
+          "file": "texts/882115c95dfc2af1eeb6714f8ec6d5cbcabf667caff8729f42420da63f714e9f.txt",
+          "member": "attrs-26.1.0.dist-info/licenses/LICENSE",
+          "sha256": "882115c95dfc2af1eeb6714f8ec6d5cbcabf667caff8729f42420da63f714e9f"
+        }
+      ],
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "source": "https://pypi.org/project/attrs/26.1.0/",
+      "spdx": "MIT",
+      "version": "26.1.0"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "certifi-2026.11.20-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "certifi",
+      "notices": [
+        {
+          "file": "texts/e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7.txt",
+          "member": "certifi-2026.11.20.dist-info/licenses/LICENSE",
+          "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7"
+        }
+      ],
+      "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+      "source": "https://pypi.org/project/certifi/2026.11.20/",
+      "spdx": "MPL-2.0",
+      "version": "2026.11.20"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "_cffi_backend.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "7d1eff7fbb874ee72228fd426103da2b9eef528979156077bdec736d5b4f61a2"
+        }
+      ],
+      "file": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "cffi",
+      "notices": [
+        {
+          "file": "texts/5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63.txt",
+          "member": "cffi-2.1.1.dist-info/licenses/LICENSE",
+          "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+        }
+      ],
+      "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+      "source": "https://pypi.org/project/cffi/2.1.1/",
+      "spdx": "MIT-0",
+      "version": "2.1.1"
+    },
+    {
+      "basis": "License",
+      "elf_files": [
+        {
+          "member": "charset_normalizer/cd.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "a8c665a46983b22a1f0324bae045a0de3b4f6342ab9f9f61bc7481d0511b1cf7"
+        },
+        {
+          "member": "charset_normalizer/md.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "730edd10684d207b2cef1153cc8b45b789d89e401e5eb2c7533c2d6819045f0a"
+        }
+      ],
+      "file": "charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "kind": "wheel",
+      "name": "charset-normalizer",
+      "notices": [
+        {
+          "file": "texts/6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887.txt",
+          "member": "charset_normalizer-3.5.3.dist-info/licenses/LICENSE",
+          "sha256": "6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887"
+        }
+      ],
+      "sha256": "ee9de080e8d6221bbe4ba2667367b1cee0f47a53f60ffc5e431b698cd2f2b214",
+      "source": "https://pypi.org/project/charset-normalizer/3.5.3/",
+      "spdx": "MIT",
+      "version": "3.5.3"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "click-8.5.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "click",
+      "notices": [
+        {
+          "file": "texts/9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d.txt",
+          "member": "click-8.5.1.dist-info/licenses/LICENSE.txt",
+          "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d"
+        }
+      ],
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "source": "https://pypi.org/project/click/8.5.1/",
+      "spdx": "BSD-3-Clause",
+      "version": "8.5.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "cryptography/hazmat/bindings/_rust.abi3.so",
+          "sha256": "a4293d463889c7d16c69908e36d32a3ee2c983cfe76eb24ff207bdf9a1a3d424"
+        }
+      ],
+      "file": "cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl",
+      "kind": "wheel",
+      "name": "cryptography",
+      "notices": [
+        {
+          "file": "texts/3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb.txt",
+          "member": "cryptography-51.0.1.dist-info/licenses/LICENSE",
+          "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb"
+        },
+        {
+          "file": "texts/aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe.txt",
+          "member": "cryptography-51.0.1.dist-info/licenses/LICENSE.APACHE",
+          "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe"
+        },
+        {
+          "file": "texts/602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb.txt",
+          "member": "cryptography-51.0.1.dist-info/licenses/LICENSE.BSD",
+          "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
+        }
+      ],
+      "sha256": "17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54",
+      "source": "https://pypi.org/project/cryptography/51.0.1/",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "version": "51.0.1"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "distro-1.9.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "distro",
+      "notices": [
+        {
+          "file": "texts/cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14.txt",
+          "member": "distro-1.9.0.dist-info/LICENSE",
+          "sha256": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14"
+        }
+      ],
+      "sha256": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2",
+      "source": "https://pypi.org/project/distro/1.9.0/",
+      "spdx": "Apache-2.0",
+      "version": "1.9.0"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "h11-0.16.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "h11",
+      "notices": [
+        {
+          "file": "texts/37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361.txt",
+          "member": "h11-0.16.0.dist-info/licenses/LICENSE.txt",
+          "sha256": "37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361"
+        }
+      ],
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "source": "https://pypi.org/project/h11/0.16.0/",
+      "spdx": "MIT",
+      "version": "0.16.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "httpcore-1.0.9-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "httpcore",
+      "notices": [
+        {
+          "file": "texts/fdcb59154c74cbaba16a11242f7740bea9f23d6feb5547917d8c5f94a80392a5.txt",
+          "member": "httpcore-1.0.9.dist-info/licenses/LICENSE.md",
+          "sha256": "fdcb59154c74cbaba16a11242f7740bea9f23d6feb5547917d8c5f94a80392a5"
+        }
+      ],
+      "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+      "source": "https://pypi.org/project/httpcore/1.0.9/",
+      "spdx": "BSD-3-Clause",
+      "version": "1.0.9"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "httpcore2-2.18.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "httpcore2",
+      "notices": [
+        {
+          "file": "texts/c4df125c807b0613501e943a5c92496dd11d2c16604ce396097a8dde396304d9.txt",
+          "member": "httpcore2-2.18.2.dist-info/licenses/LICENSE.md",
+          "sha256": "c4df125c807b0613501e943a5c92496dd11d2c16604ce396097a8dde396304d9"
+        }
+      ],
+      "sha256": "cd1679a427a9ae15145b8c5489d38f1a2e3eaf800c6172ad5047c4eb0fececf9",
+      "source": "https://pypi.org/project/httpcore2/2.18.2/",
+      "spdx": "BSD-3-Clause",
+      "version": "2.18.2"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "httpx-0.29.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "httpx",
+      "notices": [
+        {
+          "file": "texts/4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d.txt",
+          "member": "httpx-0.29.0.dist-info/licenses/LICENSE.md",
+          "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d"
+        }
+      ],
+      "sha256": "6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1",
+      "source": "https://pypi.org/project/httpx/0.29.0/",
+      "spdx": "BSD-3-Clause",
+      "version": "0.29.0"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "httpx_sse-0.4.3-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "httpx-sse",
+      "notices": [
+        {
+          "file": "texts/beec67e4ee83a7af26f242bed9987aa863d6d2dfb776106aa2360c4187f31901.txt",
+          "member": "httpx_sse-0.4.3.dist-info/licenses/LICENSE",
+          "sha256": "beec67e4ee83a7af26f242bed9987aa863d6d2dfb776106aa2360c4187f31901"
+        }
+      ],
+      "sha256": "0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc",
+      "source": "https://pypi.org/project/httpx-sse/0.4.3/",
+      "spdx": "MIT",
+      "version": "0.4.3"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "httpx2-2.18.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "httpx2",
+      "notices": [
+        {
+          "file": "texts/7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30.txt",
+          "member": "httpx2-2.18.2.dist-info/licenses/LICENSE.md",
+          "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30"
+        }
+      ],
+      "sha256": "fd5a5442460e9ee9ca8c20cb8a804353a6405b53ede0deb63eecc530e357acc9",
+      "source": "https://pypi.org/project/httpx2/2.18.2/",
+      "spdx": "BSD-3-Clause",
+      "version": "2.18.2"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "idna-3.22-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "idna",
+      "notices": [
+        {
+          "file": "texts/1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04.txt",
+          "member": "idna-3.22.dist-info/licenses/LICENSE.md",
+          "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
+        }
+      ],
+      "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+      "source": "https://pypi.org/project/idna/3.22/",
+      "spdx": "BSD-3-Clause",
+      "version": "3.22"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "importlib_metadata-8.7.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "importlib-metadata",
+      "notices": [
+        {
+          "file": "texts/458502e12d97bbf64438606a20044aa85eb05fb0a8a807bb35dbec253fd1fc04.txt",
+          "member": "importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+          "sha256": "458502e12d97bbf64438606a20044aa85eb05fb0a8a807bb35dbec253fd1fc04"
+        }
+      ],
+      "sha256": "5a1f80bf1daa489495071efbb095d75a634cf28a8bc299581244063b53176151",
+      "source": "https://pypi.org/project/importlib-metadata/8.7.1/",
+      "spdx": "Apache-2.0",
+      "version": "8.7.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "jiter/jiter.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "c2f838d1dab89efa9d9553b267543ff16764ef703ce23b323598fdcd38b2d6b1"
+        }
+      ],
+      "file": "jiter-0.21.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "jiter",
+      "notices": [
+        {
+          "file": "texts/7c7134b9f7b978c03fca875517cf398db91f19bbb8109b6685e742aa3f57468e.txt",
+          "member": "jiter-0.21.0.dist-info/licenses/LICENSE",
+          "sha256": "7c7134b9f7b978c03fca875517cf398db91f19bbb8109b6685e742aa3f57468e"
+        }
+      ],
+      "sha256": "60c07388a4a4222a42d8b3dc9f003ef051436f546a7674ab85163c9e771cea9e",
+      "source": "https://pypi.org/project/jiter/0.21.0/",
+      "spdx": "MIT",
+      "version": "0.21.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "jsonpatch-1.49-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "jsonpatch",
+      "notices": [
+        {
+          "file": "texts/4393eb6733fa1e367f41769b382f4f1be7bf0daeb1e243ed92b3f5d8bafd236f.txt",
+          "member": "jsonpatch-1.49.dist-info/licenses/LICENSE",
+          "sha256": "4393eb6733fa1e367f41769b382f4f1be7bf0daeb1e243ed92b3f5d8bafd236f"
+        }
+      ],
+      "sha256": "2d8558b2e1cb9a5a21b8cfadb295e22d447633673773e9e74b087bd156aa76b1",
+      "source": "https://pypi.org/project/jsonpatch/1.49/",
+      "spdx": "BSD-3-Clause",
+      "version": "1.49"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "jsonpointer-3.13-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "jsonpointer",
+      "notices": [
+        {
+          "file": "texts/4d58319d0f59c87bef5b07b3fe4db0f19c2d7d5545b034c6bf7b57c89bbef57f.txt",
+          "member": "jsonpointer-3.13.dist-info/licenses/AUTHORS",
+          "sha256": "4d58319d0f59c87bef5b07b3fe4db0f19c2d7d5545b034c6bf7b57c89bbef57f"
+        },
+        {
+          "file": "texts/d8b24f15d472885f788a2d6e985850f264627b86012a17bb242c83f310d907e5.txt",
+          "member": "jsonpointer-3.13.dist-info/licenses/LICENSE.txt",
+          "sha256": "d8b24f15d472885f788a2d6e985850f264627b86012a17bb242c83f310d907e5"
+        }
+      ],
+      "sha256": "692647a7b826f64d834c113338178b1f30517ca186f1bc784dbdb69c81d0ad52",
+      "source": "https://pypi.org/project/jsonpointer/3.13/",
+      "spdx": "BSD-3-Clause",
+      "version": "3.13"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "jsonschema-4.26.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "jsonschema",
+      "notices": [
+        {
+          "file": "texts/4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439.txt",
+          "member": "jsonschema-4.26.0.dist-info/licenses/COPYING",
+          "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439"
+        }
+      ],
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "source": "https://pypi.org/project/jsonschema/4.26.0/",
+      "spdx": "MIT",
+      "version": "4.26.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "jsonschema-specifications",
+      "notices": [
+        {
+          "file": "texts/42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c.txt",
+          "member": "jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING",
+          "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c"
+        }
+      ],
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+      "source": "https://pypi.org/project/jsonschema-specifications/2025.9.1/",
+      "spdx": "MIT",
+      "version": "2025.9.1"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "langchain-1.7.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langchain",
+      "notices": [
+        {
+          "file": "texts/4ec67e4ca6e6721dba849b2ca82261597c86a61ee214bbf21416006b7b2d0478.txt",
+          "member": "langchain-1.7.1.dist-info/licenses/LICENSE",
+          "sha256": "4ec67e4ca6e6721dba849b2ca82261597c86a61ee214bbf21416006b7b2d0478"
+        }
+      ],
+      "sha256": "23d3d32b8e8b1eb0409f14d27acf0edbfd606831ee3cfc43ed9e5cfc56cec9fa",
+      "source": "https://pypi.org/project/langchain/1.7.1/",
+      "spdx": "MIT",
+      "version": "1.7.1"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "langchain_core-1.9.7-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langchain-core",
+      "notices": [
+        {
+          "file": "texts/4ec67e4ca6e6721dba849b2ca82261597c86a61ee214bbf21416006b7b2d0478.txt",
+          "member": "langchain_core-1.9.7.dist-info/licenses/LICENSE",
+          "sha256": "4ec67e4ca6e6721dba849b2ca82261597c86a61ee214bbf21416006b7b2d0478"
+        }
+      ],
+      "sha256": "2f7583f9be523d25d4b84b5eb1d585eb9fab919eb3a11aeabe02e54fb8166823",
+      "source": "https://pypi.org/project/langchain-core/1.9.7/",
+      "spdx": "MIT",
+      "version": "1.9.7"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langchain_mcp_adapters-0.3.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langchain-mcp-adapters",
+      "notices": [
+        {
+          "file": "texts/31499b144b24d8e898681069d3cdb32aa509f4117f39d9b593f56b5a94e2af40.txt",
+          "member": "langchain_mcp_adapters-0.3.2.dist-info/licenses/LICENSE",
+          "sha256": "31499b144b24d8e898681069d3cdb32aa509f4117f39d9b593f56b5a94e2af40"
+        }
+      ],
+      "sha256": "094e6b3096dbcc408417d5722f6915f164772e50c502ae3d8989405bf12c3c84",
+      "source": "https://pypi.org/project/langchain-mcp-adapters/0.3.2/",
+      "spdx": "MIT",
+      "version": "0.3.2"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "langchain_openai-1.8.11-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langchain-openai",
+      "notices": [
+        {
+          "file": "texts/0e9a6675825549cd637746a2a3aa6d9cc527e6d207add021435d927251017c18.txt",
+          "member": "langchain_openai-1.8.11.dist-info/licenses/LICENSE",
+          "sha256": "0e9a6675825549cd637746a2a3aa6d9cc527e6d207add021435d927251017c18"
+        }
+      ],
+      "sha256": "0c526ad2803b02a080cbb8fa26512bafa9fe663bfe7130a1154d1cecfd40c1f5",
+      "source": "https://pypi.org/project/langchain-openai/1.8.11/",
+      "spdx": "MIT",
+      "version": "1.8.11"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "langchain_protocol-0.0.22-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langchain-protocol",
+      "notices": [
+        {
+          "file": "texts/893e6e30275896912c21c77f9f7c112aba85fd985d05b26a29424cf7e511d177.txt",
+          "member": "langchain_protocol-0.0.22.dist-info/licenses/LICENSE",
+          "sha256": "893e6e30275896912c21c77f9f7c112aba85fd985d05b26a29424cf7e511d177"
+        }
+      ],
+      "sha256": "d264998a507b735320c15a7b366051cbf41e21f771bea1b03a911f2c58af02e7",
+      "source": "https://pypi.org/project/langchain-protocol/0.0.22/",
+      "spdx": "MIT",
+      "version": "0.0.22"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langgraph-1.3.6-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langgraph",
+      "notices": [
+        {
+          "file": "texts/d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7.txt",
+          "member": "langgraph-1.3.6.dist-info/licenses/LICENSE",
+          "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+        }
+      ],
+      "sha256": "08916aa216b6da82669f1e4d733633ab32248398696c43eb60a0148c175b03d7",
+      "source": "https://pypi.org/project/langgraph/1.3.6/",
+      "spdx": "MIT",
+      "version": "1.3.6"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langgraph_checkpoint-4.4.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langgraph-checkpoint",
+      "notices": [
+        {
+          "file": "texts/d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7.txt",
+          "member": "langgraph_checkpoint-4.4.2.dist-info/licenses/LICENSE",
+          "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+        }
+      ],
+      "sha256": "fa1db23d1c4754875950dc8a9b26b8848ce85737011f29a187a5011e047b63c6",
+      "source": "https://pypi.org/project/langgraph-checkpoint/4.4.2/",
+      "spdx": "MIT",
+      "version": "4.4.2"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langgraph_checkpoint_postgres-3.3.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langgraph-checkpoint-postgres",
+      "notices": [
+        {
+          "file": "texts/d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7.txt",
+          "member": "langgraph_checkpoint_postgres-3.3.1.dist-info/licenses/LICENSE",
+          "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+        }
+      ],
+      "sha256": "8ab653428b99e6521b492adcfc428817323531ed432508ad9569b1b469aab88e",
+      "source": "https://pypi.org/project/langgraph-checkpoint-postgres/3.3.1/",
+      "spdx": "MIT",
+      "version": "3.3.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langgraph_checkpoint_sqlite-3.2.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langgraph-checkpoint-sqlite",
+      "notices": [
+        {
+          "file": "texts/d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7.txt",
+          "member": "langgraph_checkpoint_sqlite-3.2.0.dist-info/licenses/LICENSE",
+          "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+        }
+      ],
+      "sha256": "0b55d2023e513b7999d52190af083006e382d522404fcf68b9f41891ca13aede",
+      "source": "https://pypi.org/project/langgraph-checkpoint-sqlite/3.2.0/",
+      "spdx": "MIT",
+      "version": "3.2.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langgraph_prebuilt-1.2.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langgraph-prebuilt",
+      "notices": [
+        {
+          "file": "texts/d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7.txt",
+          "member": "langgraph_prebuilt-1.2.0.dist-info/licenses/LICENSE",
+          "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+        }
+      ],
+      "sha256": "a79f2561fe4731c71b406a68be92d6379e8937a7946e3c4f19b146d58ba6179e",
+      "source": "https://pypi.org/project/langgraph-prebuilt/1.2.0/",
+      "spdx": "MIT",
+      "version": "1.2.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langgraph_sdk-0.4.17-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langgraph-sdk",
+      "notices": [
+        {
+          "file": "texts/d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7.txt",
+          "member": "langgraph_sdk-0.4.17.dist-info/licenses/LICENSE",
+          "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+        }
+      ],
+      "sha256": "e73b9e9bc5724fd721a39cfe7e4cb8f2d9660595e2c6eb59bb878d271e725561",
+      "source": "https://pypi.org/project/langgraph-sdk/0.4.17/",
+      "spdx": "MIT",
+      "version": "0.4.17"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "langsmith-0.18.3-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "langsmith",
+      "notices": [
+        {
+          "file": "texts/b309deba813e5bef2c128236a105d0eb74197aaf4ede3861730bdc0e5c5edfbb.txt",
+          "member": "langsmith-0.18.3.dist-info/licenses/LICENSE",
+          "sha256": "b309deba813e5bef2c128236a105d0eb74197aaf4ede3861730bdc0e5c5edfbb"
+        }
+      ],
+      "sha256": "fd99931696dc588e0272f9fe71d50af503b6da11ad8cb8f1b75f7a3b791149a2",
+      "source": "https://pypi.org/project/langsmith/0.18.3/",
+      "spdx": "MIT",
+      "version": "0.18.3"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "mcp-1.30.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "mcp",
+      "notices": [
+        {
+          "file": "texts/5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d.txt",
+          "member": "mcp-1.30.0.dist-info/licenses/LICENSE",
+          "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d"
+        }
+      ],
+      "sha256": "666edb5009503e1047c9d60346a756f94b261f05cc2625f23d41c728ffc484d0",
+      "source": "https://pypi.org/project/mcp/1.30.0/",
+      "spdx": "MIT",
+      "version": "1.30.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "meteorjson/meteorjson.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "e618ab3aa974f37eab2a51575c3d1d54c3ce5f8bac5d3bc45f5e9e10335a4c3d"
+        }
+      ],
+      "file": "meteorjson-3.13.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "meteorjson",
+      "notices": [
+        {
+          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "member": "meteorjson-3.13.0.dist-info/licenses/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "file": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "member": "meteorjson-3.13.0.dist-info/licenses/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "file": "texts/66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172.txt",
+          "member": "meteorjson-3.13.0.dist-info/licenses/LICENSE-MPL-2.0",
+          "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+        }
+      ],
+      "sha256": "c8e024b2f490f69eae8cdcf7c1c6132bf832f091ff749b63e401daa60ae3312a",
+      "source": "https://pypi.org/project/meteorjson/3.13.0/",
+      "spdx": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+      "version": "3.13.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "openai-3.76.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "openai",
+      "notices": [
+        {
+          "file": "texts/636eb7d79da9bb6d515a4b3fd417aa26679eb3cf16396ddab4bc55fa74e616e4.txt",
+          "member": "openai-3.76.1.dist-info/licenses/LICENSE",
+          "sha256": "636eb7d79da9bb6d515a4b3fd417aa26679eb3cf16396ddab4bc55fa74e616e4"
+        },
+        {
+          "file": "texts/154759c1e9eb58e42643ee43ec59d556def4d1d702d911a484c469e02f85dd5d.txt",
+          "member": "openai/_vendor/httpx_aiohttp/LICENSE",
+          "sha256": "154759c1e9eb58e42643ee43ec59d556def4d1d702d911a484c469e02f85dd5d"
+        }
+      ],
+      "sha256": "7f19d5b371e35f9b95d78b1c2102ce50081dae78ff322d920bdc5b1a9de25eb8",
+      "source": "https://pypi.org/project/openai/3.76.1/",
+      "spdx": "Apache-2.0",
+      "version": "3.76.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "opentelemetry_api-1.39.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "opentelemetry-api",
+      "notices": [
+        {
+          "file": "texts/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+          "member": "opentelemetry_api-1.39.1.dist-info/licenses/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "sha256": "2edd8463432a7f8443edce90972169b195e7d6a05500cd29e6d13898187c9950",
+      "source": "https://pypi.org/project/opentelemetry-api/1.39.1/",
+      "spdx": "Apache-2.0",
+      "version": "1.39.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "opentelemetry_sdk-1.39.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "opentelemetry-sdk",
+      "notices": [
+        {
+          "file": "texts/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+          "member": "opentelemetry_sdk-1.39.1.dist-info/licenses/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "sha256": "4d5482c478513ecb0a5d938dcc61394e647066e0cc2676bee9f3af3f3f45f01c",
+      "source": "https://pypi.org/project/opentelemetry-sdk/1.39.1/",
+      "spdx": "Apache-2.0",
+      "version": "1.39.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "opentelemetry_semantic_conventions-0.60b1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "opentelemetry-semantic-conventions",
+      "notices": [
+        {
+          "file": "texts/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+          "member": "opentelemetry_semantic_conventions-0.60b1.dist-info/licenses/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "sha256": "9fa8c8b0c110da289809292b0591220d3a7b53c1526a23021e977d68597893fb",
+      "source": "https://pypi.org/project/opentelemetry-semantic-conventions/0.60b1/",
+      "spdx": "Apache-2.0",
+      "version": "0.60b1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "ormsgpack/ormsgpack.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "58d258eb3dc0cac3ee6025129bed66bec2cdc585ca47bb4ffb7d070abc5d8b2d"
+        }
+      ],
+      "file": "ormsgpack-1.13.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "ormsgpack",
+      "notices": [
+        {
+          "file": "texts/a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt",
+          "member": "ormsgpack-1.13.1.dist-info/licenses/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "file": "texts/23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt",
+          "member": "ormsgpack-1.13.1.dist-info/licenses/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ],
+      "sha256": "98a4736de4d1f21ceb2512cbfa63ee6012cb2f914430e1127347c35dbb9242d7",
+      "source": "https://pypi.org/project/ormsgpack/1.13.1/",
+      "spdx": "Apache-2.0 OR MIT",
+      "version": "1.13.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "packaging-26.4-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "packaging",
+      "notices": [
+        {
+          "file": "texts/cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48.txt",
+          "member": "packaging-26.4.dist-info/licenses/LICENSE",
+          "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48"
+        },
+        {
+          "file": "texts/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
+          "member": "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        },
+        {
+          "file": "texts/b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5.txt",
+          "member": "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+          "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+        }
+      ],
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "source": "https://pypi.org/project/packaging/26.4/",
+      "spdx": "Apache-2.0 OR BSD-2-Clause",
+      "version": "26.4"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "psycopg-3.3.11-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "psycopg",
+      "notices": [
+        {
+          "file": "texts/e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118.txt",
+          "member": "psycopg-3.3.11.dist-info/licenses/LICENSE.txt",
+          "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+        }
+      ],
+      "sha256": "df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e",
+      "source": "https://pypi.org/project/psycopg/3.3.11/",
+      "spdx": "LGPL-3.0-only",
+      "supplements": [
+        "sources/GPL-3.0.txt"
+      ],
+      "version": "3.3.11"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "psycopg_binary.libs/libcom_err-2abe824b.so.2.1",
+          "sha256": "5426dcb54dd01c9eedda05e2179f0e47114e8b48a534ffe9e94916e79471b257"
+        },
+        {
+          "member": "psycopg_binary.libs/libcom_err-55c5739a.so.3.0",
+          "sha256": "c4455194ec84307401ae1dc0049e53703d383c1f1094e613e4a54b19f90094e3"
+        },
+        {
+          "member": "psycopg_binary.libs/libcrypt-bc2db45e.so.1",
+          "sha256": "e2a6f6ff300e287a60dfc0c6fdb76ee01e333068df7c60b4e87453d942ccda65"
+        },
+        {
+          "member": "psycopg_binary.libs/libcrypto-68d0580c.so.3",
+          "sha256": "d51b9316bcdaed684fc8e7f852ffa1efc18aad73ffe20d58c7b42690c58b2f82"
+        },
+        {
+          "member": "psycopg_binary.libs/libgssapi_krb5-923083ce.so.2.2",
+          "sha256": "7355c441d02abe41d34959c6f51caa5fac17014799935673ad3cb987b03226e4"
+        },
+        {
+          "member": "psycopg_binary.libs/libk5crypto-459efceb.so.3.1",
+          "sha256": "f4901987c99506969fb156c455d3774fad5aad7bff950fd572dfab8a59a901a6"
+        },
+        {
+          "member": "psycopg_binary.libs/libkeyutils-dfe70bd6.so.1.5",
+          "sha256": "c29e41b03cf4b2dffbfb4960946e2b42f82c0ca5d53d231d3f0fc597ba274488"
+        },
+        {
+          "member": "psycopg_binary.libs/libkrb5-f18b4d11.so.3.3",
+          "sha256": "066e6f8c94967fa3f91f0c723834bde429a18a387e8ec791d34ac56c05bf975b"
+        },
+        {
+          "member": "psycopg_binary.libs/libkrb5support-93fbab13.so.0.1",
+          "sha256": "3404c3db9216ffbbe10f13e5b65b122e1ac6744082c639891f69f0ef28711a2f"
+        },
+        {
+          "member": "psycopg_binary.libs/liblber-7b3e3cc5.so.2.0.200",
+          "sha256": "42e1b323980f325b3fc45b888d026a8fd8cb669997b54885f863f50e48f8f6ef"
+        },
+        {
+          "member": "psycopg_binary.libs/libldap-fb847fea.so.2.0.200",
+          "sha256": "555d2a4db01a81672a64b186e4850af4ce9fde08ebd1e18e55f2b12fe69ea777"
+        },
+        {
+          "member": "psycopg_binary.libs/libpq-2d6290c1.so.5.18",
+          "sha256": "4850256b2fbc553e29412691183f26a895a9066aa08cc89efd9a82a9bd667ad6"
+        },
+        {
+          "member": "psycopg_binary.libs/libsasl2-84219a89.so.3.0.0",
+          "sha256": "a01821d4716316892f28751616ad586f679ec66bc18a775205e1a0fab579f00b"
+        },
+        {
+          "member": "psycopg_binary.libs/libssl-aac218c3.so.3",
+          "sha256": "76db0a81056fb461eac2de9da90c3e0da5334c605b5bef4d46fcfcb7703bac92"
+        },
+        {
+          "member": "psycopg_binary/_psycopg.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "88e44d80c4c3e2e707eaa39bbaa9880f39f5c0c783a85dea661a4f3e078e1473"
+        },
+        {
+          "member": "psycopg_binary/pq.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "d2b570d79974ce03f6ab949c4bb7d34cbe6c7a9dc29fe0964ffa69eb4b78932a"
+        }
+      ],
+      "file": "psycopg_binary-3.3.11-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "psycopg-binary",
+      "notices": [
+        {
+          "file": "texts/e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118.txt",
+          "member": "psycopg_binary-3.3.11.dist-info/licenses/LICENSE.txt",
+          "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+        }
+      ],
+      "sha256": "0b7a424d3c6f3b9b541168e0b30363ce1191d496b4742fb11420bbaef5bc2c96",
+      "source": "https://pypi.org/project/psycopg-binary/3.3.11/",
+      "spdx": "LGPL-3.0-only",
+      "supplements": [
+        "sources/GPL-3.0.txt"
+      ],
+      "version": "3.3.11"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "psycopg_pool-3.3.4-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "psycopg-pool",
+      "notices": [
+        {
+          "file": "texts/e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118.txt",
+          "member": "psycopg_pool-3.3.4.dist-info/licenses/LICENSE.txt",
+          "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+        }
+      ],
+      "sha256": "be97c68ac0bf7c9eb95cd9640a5844e0eff3c5151df8805894d8873f30a8cecd",
+      "source": "https://pypi.org/project/psycopg-pool/3.3.4/",
+      "spdx": "LGPL-3.0-only",
+      "supplements": [
+        "sources/GPL-3.0.txt"
+      ],
+      "version": "3.3.4"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "pycparser-3.12-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "pycparser",
+      "notices": [
+        {
+          "file": "texts/0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90.txt",
+          "member": "pycparser-3.12.dist-info/licenses/LICENSE",
+          "sha256": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90"
+        }
+      ],
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "source": "https://pypi.org/project/pycparser/3.12/",
+      "spdx": "BSD-3-Clause",
+      "version": "3.12"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "pydantic-2.14.4-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "pydantic",
+      "notices": [
+        {
+          "file": "texts/a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3.txt",
+          "member": "pydantic-2.14.4.dist-info/licenses/LICENSE",
+          "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
+        }
+      ],
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "source": "https://pypi.org/project/pydantic/2.14.4/",
+      "spdx": "MIT",
+      "version": "2.14.4"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "pydantic_core/_pydantic_core.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "028dad8912ea5711fff8b0c708d69c35de2d4f513fd15baf009ee5dd34a5d6b1"
+        }
+      ],
+      "file": "pydantic_core-2.50.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "pydantic-core",
+      "notices": [
+        {
+          "file": "texts/2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a.txt",
+          "member": "pydantic_core-2.50.5.dist-info/licenses/LICENSE",
+          "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a"
+        }
+      ],
+      "sha256": "88b543705849d0c59343f97c38296dbf59eb7b3c9565bd4fe1ed638ba38da5ed",
+      "source": "https://pypi.org/project/pydantic-core/2.50.5/",
+      "spdx": "MIT",
+      "version": "2.50.5"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "pydantic_settings-2.16.4-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "pydantic-settings",
+      "notices": [
+        {
+          "file": "texts/eb355a753e020346d33d83bf9769135b89fc610568ac531a01c295bcee7fd998.txt",
+          "member": "pydantic_settings-2.16.4.dist-info/licenses/LICENSE",
+          "sha256": "eb355a753e020346d33d83bf9769135b89fc610568ac531a01c295bcee7fd998"
+        }
+      ],
+      "sha256": "4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75",
+      "source": "https://pypi.org/project/pydantic-settings/2.16.4/",
+      "spdx": "MIT",
+      "version": "2.16.4"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "pyjwt-2.15.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "pyjwt",
+      "notices": [
+        {
+          "file": "texts/925ce43461029eedbf558ec0b7cf7fc4b045def5120ebb97937c70814071cf07.txt",
+          "member": "pyjwt-2.15.1.dist-info/licenses/AUTHORS.rst",
+          "sha256": "925ce43461029eedbf558ec0b7cf7fc4b045def5120ebb97937c70814071cf07"
+        },
+        {
+          "file": "texts/797a7a20231d4c433e9f1911db1731d06b5828b98f499819a034f7c0f56f5ce5.txt",
+          "member": "pyjwt-2.15.1.dist-info/licenses/LICENSE",
+          "sha256": "797a7a20231d4c433e9f1911db1731d06b5828b98f499819a034f7c0f56f5ce5"
+        }
+      ],
+      "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+      "source": "https://pypi.org/project/pyjwt/2.15.1/",
+      "spdx": "MIT",
+      "version": "2.15.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "python_dotenv-1.2.5-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "python-dotenv",
+      "notices": [
+        {
+          "file": "texts/80619b7049f08c81683ad0e01f08f257a840652dd71ee83146d36658c7d2c2b9.txt",
+          "member": "python_dotenv-1.2.5.dist-info/licenses/LICENSE",
+          "sha256": "80619b7049f08c81683ad0e01f08f257a840652dd71ee83146d36658c7d2c2b9"
+        }
+      ],
+      "sha256": "073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300",
+      "source": "https://pypi.org/project/python-dotenv/1.2.5/",
+      "spdx": "BSD-3-Clause",
+      "version": "1.2.5"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "python_multipart-0.0.37-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "python-multipart",
+      "notices": [
+        {
+          "file": "texts/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+          "member": "python_multipart-0.0.37.dist-info/licenses/LICENSE.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "sha256": "d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd",
+      "source": "https://pypi.org/project/python-multipart/0.0.37/",
+      "spdx": "Apache-2.0",
+      "version": "0.0.37"
+    },
+    {
+      "basis": "License",
+      "elf_files": [
+        {
+          "member": "yaml/_yaml.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "fa8327a9dd0e3c7e1a6edcaa9e7f06674895c93446b82cc81c6af40ddb8a9600"
+        }
+      ],
+      "file": "pyyaml-6.0.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "kind": "wheel",
+      "name": "pyyaml",
+      "notices": [
+        {
+          "file": "texts/8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4.txt",
+          "member": "pyyaml-6.0.5.dist-info/licenses/LICENSE",
+          "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4"
+        }
+      ],
+      "sha256": "33a42822785818bfb7622680a044ac602ff6552c4fd42b126d6ffeee0829e041",
+      "source": "https://pypi.org/project/pyyaml/6.0.5/",
+      "spdx": "MIT",
+      "version": "6.0.5"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "referencing-0.37.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "referencing",
+      "notices": [
+        {
+          "file": "texts/42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c.txt",
+          "member": "referencing-0.37.0.dist-info/licenses/COPYING",
+          "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c"
+        }
+      ],
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+      "source": "https://pypi.org/project/referencing/0.37.0/",
+      "spdx": "MIT",
+      "version": "0.37.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "regex/_regex.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "362e815aceac2413c23deee2e98a7511b4057e37b2238ca323f15f9fe5988e44"
+        }
+      ],
+      "file": "regex-2026.12.28-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "kind": "wheel",
+      "name": "regex",
+      "notices": [
+        {
+          "file": "texts/bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d.txt",
+          "member": "regex-2026.12.28.dist-info/licenses/LICENSE.txt",
+          "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d"
+        }
+      ],
+      "sha256": "37db6494c9e7954853fda31b2eb1797434fa8f271a142b8ac3e63ec8780ec236",
+      "source": "https://pypi.org/project/regex/2026.12.28/",
+      "spdx": "Apache-2.0 AND CNRI-Python",
+      "version": "2026.12.28"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "requests-2.34.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "requests",
+      "notices": [
+        {
+          "file": "texts/09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b.txt",
+          "member": "requests-2.34.2.dist-info/licenses/LICENSE",
+          "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
+        },
+        {
+          "file": "texts/f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc.txt",
+          "member": "requests-2.34.2.dist-info/licenses/NOTICE",
+          "sha256": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc"
+        }
+      ],
+      "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+      "source": "https://pypi.org/project/requests/2.34.2/",
+      "spdx": "Apache-2.0",
+      "version": "2.34.2"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "requests_toolbelt-1.0.0-py2.py3-none-any.whl",
+      "kind": "wheel",
+      "name": "requests-toolbelt",
+      "notices": [
+        {
+          "file": "texts/57df198f62c9098aac95c9b8ec1f0b8efc024080f61d5a0ed89ef4c5da3cf031.txt",
+          "member": "requests_toolbelt-1.0.0.dist-info/AUTHORS.rst",
+          "sha256": "57df198f62c9098aac95c9b8ec1f0b8efc024080f61d5a0ed89ef4c5da3cf031"
+        },
+        {
+          "file": "texts/1f8cf8bdacd98ed6d36d0fec0c07f7765acebd6e81205962ab5146023b3c858d.txt",
+          "member": "requests_toolbelt-1.0.0.dist-info/LICENSE",
+          "sha256": "1f8cf8bdacd98ed6d36d0fec0c07f7765acebd6e81205962ab5146023b3c858d"
+        }
+      ],
+      "sha256": "cccfdd665f0a24fcf4726e690f65639d272bb0637b9b92dfd91a5568ccf6bd06",
+      "source": "https://pypi.org/project/requests-toolbelt/1.0.0/",
+      "spdx": "Apache-2.0",
+      "version": "1.0.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "rpds/rpds.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "d043520c4ea53ddc71786e46b7b8990c286fe65addd34b5c467770b411ae4715"
+        }
+      ],
+      "file": "rpds_py-2026.12.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "rpds-py",
+      "notices": [
+        {
+          "file": "texts/314e4e91be3baa93c0fb4bccc9e4e97cd643eb839b065af921782c2175fe9909.txt",
+          "member": "rpds_py-2026.12.2.dist-info/licenses/LICENSE",
+          "sha256": "314e4e91be3baa93c0fb4bccc9e4e97cd643eb839b065af921782c2175fe9909"
+        }
+      ],
+      "sha256": "94f02e36e78c3da7d0b2121d5ceb98602c459f3ff73da535482ebf8d1579b60b",
+      "source": "https://pypi.org/project/rpds-py/2026.12.2/",
+      "spdx": "MIT",
+      "version": "2026.12.2"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "sniffio-1.3.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "sniffio",
+      "notices": [
+        {
+          "file": "texts/652c878488d1456361e08c3f8607fd7ba59892a14103d15cce4ff93c85b5cc8b.txt",
+          "member": "sniffio-1.3.1.dist-info/LICENSE",
+          "sha256": "652c878488d1456361e08c3f8607fd7ba59892a14103d15cce4ff93c85b5cc8b"
+        },
+        {
+          "file": "texts/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+          "member": "sniffio-1.3.1.dist-info/LICENSE.APACHE2",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "file": "texts/3e6dae555eb92787fc82d1d48355677f454c7f65aeb38d3f9e72bf9a3daf034b.txt",
+          "member": "sniffio-1.3.1.dist-info/LICENSE.MIT",
+          "sha256": "3e6dae555eb92787fc82d1d48355677f454c7f65aeb38d3f9e72bf9a3daf034b"
+        }
+      ],
+      "sha256": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2",
+      "source": "https://pypi.org/project/sniffio/1.3.1/",
+      "spdx": "MIT OR Apache-2.0",
+      "version": "1.3.1"
+    },
+    {
+      "basis": "License",
+      "declaration": "MIT License, Apache License, Version 2.0",
+      "elf_files": [
+        {
+          "member": "sqlite_vec/vec0.so",
+          "sha256": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8"
+        }
+      ],
+      "file": "sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl",
+      "kind": "wheel",
+      "name": "sqlite-vec",
+      "notices": [],
+      "sha256": "1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786",
+      "source": "https://pypi.org/project/sqlite-vec/0.1.9/",
+      "spdx": null,
+      "supplements": [
+        "sources/sqlite-vec-v0.1.9/LICENSE-MIT.txt",
+        "sources/sqlite-vec-v0.1.9/LICENSE-APACHE.txt"
+      ],
+      "version": "0.1.9"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "sse_starlette-4.0.3-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "sse-starlette",
+      "notices": [
+        {
+          "file": "texts/c2ff63d2ecf128bbda8ab1b2016830a5da124202fbb97168685bb9946aed3f1a.txt",
+          "member": "sse_starlette-4.0.3.dist-info/licenses/AUTHORS",
+          "sha256": "c2ff63d2ecf128bbda8ab1b2016830a5da124202fbb97168685bb9946aed3f1a"
+        },
+        {
+          "file": "texts/80af6bfccbebd2c14d4aab96695cab9950e177190cc80f5ef819e99996883e8e.txt",
+          "member": "sse_starlette-4.0.3.dist-info/licenses/LICENSE",
+          "sha256": "80af6bfccbebd2c14d4aab96695cab9950e177190cc80f5ef819e99996883e8e"
+        }
+      ],
+      "sha256": "bc6cd3ba338313a10e4c44329e4ae1382d95e86bc6ea1349db3c390eef033384",
+      "source": "https://pypi.org/project/sse-starlette/4.0.3/",
+      "spdx": "BSD-3-Clause",
+      "version": "4.0.3"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "starlette-1.11.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "starlette",
+      "notices": [
+        {
+          "file": "texts/dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf.txt",
+          "member": "starlette-1.11.2.dist-info/licenses/LICENSE.md",
+          "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf"
+        }
+      ],
+      "sha256": "90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1",
+      "source": "https://pypi.org/project/starlette/1.11.2/",
+      "spdx": "BSD-3-Clause",
+      "version": "1.11.2"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "tenacity-9.2.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "tenacity",
+      "notices": [
+        {
+          "file": "texts/58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd.txt",
+          "member": "tenacity-9.2.1.dist-info/licenses/LICENSE",
+          "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+        }
+      ],
+      "sha256": "9e56f17539296baab7beabb08b92f6ee3d7be92d8be72d763360677c2ad6580e",
+      "source": "https://pypi.org/project/tenacity/9.2.1/",
+      "spdx": "Apache-2.0",
+      "version": "9.2.1"
+    },
+    {
+      "basis": "License",
+      "elf_files": [
+        {
+          "member": "tiktoken/_tiktoken.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "5f84809264618d40909475fff75b514569f9b16ea79038e5849d759e73ab7fa1"
+        }
+      ],
+      "file": "tiktoken-0.14.0-cp314-cp314-manylinux_2_28_x86_64.whl",
+      "kind": "wheel",
+      "name": "tiktoken",
+      "notices": [
+        {
+          "file": "texts/418cb499b436128d653d79941333a5437b7be2ea9213dcc2f04d15d5d2c51d86.txt",
+          "member": "tiktoken-0.14.0.dist-info/licenses/LICENSE",
+          "sha256": "418cb499b436128d653d79941333a5437b7be2ea9213dcc2f04d15d5d2c51d86"
+        }
+      ],
+      "sha256": "e3442bbb2f0c588cec876061e37ae67b455b9df9978b003c8fe30e45f2ef5b42",
+      "source": "https://pypi.org/project/tiktoken/0.14.0/",
+      "spdx": "MIT",
+      "version": "0.14.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "truststore-0.10.5-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "truststore",
+      "notices": [
+        {
+          "file": "texts/33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca.txt",
+          "member": "truststore-0.10.5.dist-info/licenses/LICENSE",
+          "sha256": "33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca"
+        }
+      ],
+      "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c",
+      "source": "https://pypi.org/project/truststore/0.10.5/",
+      "spdx": "MIT",
+      "version": "0.10.5"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "typing_extensions-4.16.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "typing-extensions",
+      "notices": [
+        {
+          "file": "texts/3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf.txt",
+          "member": "typing_extensions-4.16.0.dist-info/licenses/LICENSE",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+        }
+      ],
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "source": "https://pypi.org/project/typing-extensions/4.16.0/",
+      "spdx": "PSF-2.0",
+      "version": "4.16.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "typing_inspection-0.4.5-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "typing-inspection",
+      "notices": [
+        {
+          "file": "texts/804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3.txt",
+          "member": "typing_inspection-0.4.5.dist-info/licenses/LICENSE",
+          "sha256": "804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3"
+        }
+      ],
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "source": "https://pypi.org/project/typing-inspection/0.4.5/",
+      "spdx": "MIT",
+      "version": "0.4.5"
+    },
+    {
+      "basis": "License",
+      "elf_files": [],
+      "file": "tzdata-2026.6-py2.py3-none-any.whl",
+      "kind": "wheel",
+      "name": "tzdata",
+      "notices": [
+        {
+          "file": "texts/df58f69ea88683035d720b5375bcef0cf5aeaa98a1d098d572e0992c378deb46.txt",
+          "member": "tzdata-2026.6.dist-info/licenses/LICENSE",
+          "sha256": "df58f69ea88683035d720b5375bcef0cf5aeaa98a1d098d572e0992c378deb46"
+        },
+        {
+          "file": "texts/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+          "member": "tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "source": "https://pypi.org/project/tzdata/2026.6/",
+      "spdx": "Apache-2.0",
+      "version": "2026.6"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "urllib3-2.8.1-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "urllib3",
+      "notices": [
+        {
+          "file": "texts/130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686.txt",
+          "member": "urllib3-2.8.1.dist-info/licenses/LICENSE.txt",
+          "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686"
+        }
+      ],
+      "sha256": "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435",
+      "source": "https://pypi.org/project/urllib3/2.8.1/",
+      "spdx": "MIT",
+      "version": "2.8.1"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "uuid_utils/_uuid_utils.abi3.so",
+          "sha256": "1934873bfdbb68903cf194734094573a575c4000f52bbe849aad44446a21b8f2"
+        }
+      ],
+      "file": "uuid_utils-1.3.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "kind": "wheel",
+      "name": "uuid-utils",
+      "notices": [
+        {
+          "file": "texts/0c47f52b4c484bd04c78e7c969542eea31afe644f587f3b8a8ccce86352c6046.txt",
+          "member": "uuid_utils-1.3.0.dist-info/licenses/LICENSE.md",
+          "sha256": "0c47f52b4c484bd04c78e7c969542eea31afe644f587f3b8a8ccce86352c6046"
+        }
+      ],
+      "sha256": "7f389179c05939d679667b8d2aa4c021aeda2fb9002e60933cf82e3e106b784b",
+      "source": "https://pypi.org/project/uuid-utils/1.3.0/",
+      "spdx": "BSD-3-Clause",
+      "version": "1.3.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "uvicorn-0.58.0-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "uvicorn",
+      "notices": [
+        {
+          "file": "texts/efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371.txt",
+          "member": "uvicorn-0.58.0.dist-info/licenses/LICENSE.md",
+          "sha256": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371"
+        }
+      ],
+      "sha256": "438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e",
+      "source": "https://pypi.org/project/uvicorn/0.58.0/",
+      "spdx": "BSD-3-Clause",
+      "version": "0.58.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "websockets/speedups.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "371e53bbeec540920fd479872c0b180b55e072f077db6be357180388c63ab723"
+        }
+      ],
+      "file": "websockets-17.4-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "kind": "wheel",
+      "name": "websockets",
+      "notices": [
+        {
+          "file": "texts/3d6a0c050d8bec52fabad502e45fb25bd02bcadbd70dea34d447b6a0ff4e6da8.txt",
+          "member": "websockets-17.4.dist-info/licenses/LICENSE",
+          "sha256": "3d6a0c050d8bec52fabad502e45fb25bd02bcadbd70dea34d447b6a0ff4e6da8"
+        }
+      ],
+      "sha256": "ef03fb4b3685df0ed9dc6a074a090f030345cad2c23c61818da3e08e693a9caa",
+      "source": "https://pypi.org/project/websockets/17.4/",
+      "spdx": "BSD-3-Clause",
+      "version": "17.4"
+    },
+    {
+      "basis": "License",
+      "elf_files": [
+        {
+          "member": "xxhash/_xxhash.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "efc74e45cc211684a2ea10981edeceaf3b28c24eff661509443db13ebca40fdd"
+        }
+      ],
+      "file": "xxhash-4.1.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "kind": "wheel",
+      "name": "xxhash",
+      "notices": [
+        {
+          "file": "texts/b76e99529f3e47372029e11914a8f4b95d6313463ed5a1a5c9afe96c3e015114.txt",
+          "member": "xxhash-4.1.0.dist-info/licenses/LICENSE",
+          "sha256": "b76e99529f3e47372029e11914a8f4b95d6313463ed5a1a5c9afe96c3e015114"
+        }
+      ],
+      "sha256": "947868e22608b7bdee242532e707e63d22abf70d05d158640ca2ab94596d63ec",
+      "source": "https://pypi.org/project/xxhash/4.1.0/",
+      "spdx": "BSD-2-Clause",
+      "version": "4.1.0"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [],
+      "file": "zipp-4.1.2-py3-none-any.whl",
+      "kind": "wheel",
+      "name": "zipp",
+      "notices": [
+        {
+          "file": "texts/9755a18519666e5f0f4cae3daad3d7012bcae48a600b31237d75e9fe134e6683.txt",
+          "member": "zipp-4.1.2.dist-info/licenses/LICENSE",
+          "sha256": "9755a18519666e5f0f4cae3daad3d7012bcae48a600b31237d75e9fe134e6683"
+        }
+      ],
+      "sha256": "b30cb6cd253122169c47de245ca24a86bac2a5d3802ba15bf7ba6414eb9e144d",
+      "source": "https://pypi.org/project/zipp/4.1.2/",
+      "spdx": "MIT",
+      "version": "4.1.2"
+    },
+    {
+      "basis": "License-Expression",
+      "elf_files": [
+        {
+          "member": "zstandard/_cffi.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "a7369cd48a4ebeee5bba4c08982ab4976f35c2066ca2d25969d5696d82a3ff0a"
+        },
+        {
+          "member": "zstandard/backend_c.cpython-314-x86_64-linux-gnu.so",
+          "sha256": "f28fef414ac02f649c641d352ad66cd4ad6f67e91c0ffb643cbcd380d3a0616c"
+        }
+      ],
+      "file": "zstandard-0.26.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "kind": "wheel",
+      "name": "zstandard",
+      "notices": [
+        {
+          "file": "texts/788fe85e53724a40b299051c4abc9cf74d42b27e7968325b80891c25f79adb4b.txt",
+          "member": "zstandard-0.26.0.dist-info/licenses/LICENSE",
+          "sha256": "788fe85e53724a40b299051c4abc9cf74d42b27e7968325b80891c25f79adb4b"
+        }
+      ],
+      "sha256": "a09cc4fdc5551e8bd28a560f74f294ec484b42c2d26de9dd14c9ae5782ab207c",
+      "source": "https://pypi.org/project/zstandard/0.26.0/",
+      "spdx": "BSD-3-Clause",
+      "version": "0.26.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/cespare/xxhash/v2",
+      "notices": [
+        {
+          "file": "texts/f566a9f97bacdaf00d9f21dd991e81dc11201c4e016c86b470799429a1c9a79c.txt",
+          "member": "github.com/cespare/xxhash/v2@v2.3.0/LICENSE.txt",
+          "sha256": "f566a9f97bacdaf00d9f21dd991e81dc11201c4e016c86b470799429a1c9a79c"
+        }
+      ],
+      "sha256": "145a26cdc7c49db566017b807c4989ee7f7ddeb569423e9cb99f995fac3621d3",
+      "source": "https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0",
+      "spdx": "MIT",
+      "version": "v2.3.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:CjnDlHq8ikf6E492q6eKboGOC0T8CDaOvkHCIg8idEI=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/go-logr/logr",
+      "notices": [
+        {
+          "file": "texts/b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1.txt",
+          "member": "github.com/go-logr/logr@v1.4.3/LICENSE",
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        }
+      ],
+      "sha256": "523d7a3587fe73f61ef41c8bc627f7d7f38de8104d46278154b307e60770ad70",
+      "source": "https://pkg.go.dev/github.com/go-logr/logr@v1.4.3",
+      "spdx": "Apache-2.0",
+      "version": "v1.4.3"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:hSWxHoqTgW2S2qGc0LTAI563KZ5YKYRhT3MFKZMbjag=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/go-logr/stdr",
+      "notices": [
+        {
+          "file": "texts/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+          "member": "github.com/go-logr/stdr@v1.2.2/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "sha256": "9dd6893bf700198485ae699640b49bc1efbc6c73b37cb5792a0476e1fd8f7fef",
+      "source": "https://pkg.go.dev/github.com/go-logr/stdr@v1.2.2",
+      "spdx": "Apache-2.0",
+      "version": "v1.2.2"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/google/uuid",
+      "notices": [
+        {
+          "file": "texts/0a8d61ed3cbfd5312326e8126c31ce9c627a283adc99131b56896d29ada04b2d.txt",
+          "member": "github.com/google/uuid@v1.6.0/LICENSE",
+          "sha256": "0a8d61ed3cbfd5312326e8126c31ce9c627a283adc99131b56896d29ada04b2d"
+        }
+      ],
+      "sha256": "d0f02f377217f42702e259684e06441edbf5140dddcc34ba9bea56038b38a6ed",
+      "source": "https://pkg.go.dev/github.com/google/uuid@v1.6.0",
+      "spdx": "BSD-3-Clause",
+      "version": "v1.6.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsIM=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/jackc/pgpassfile",
+      "notices": [
+        {
+          "file": "texts/adb1663fda031df8f4344aa68f299fd87d80353e31339406742ded21dae65702.txt",
+          "member": "github.com/jackc/pgpassfile@v1.0.0/LICENSE",
+          "sha256": "adb1663fda031df8f4344aa68f299fd87d80353e31339406742ded21dae65702"
+        }
+      ],
+      "sha256": "1cc79fb0b80f54b568afd3f4648dd1c349f746ad7c379df8d7f9e0eb1cac938b",
+      "source": "https://pkg.go.dev/github.com/jackc/pgpassfile@v1.0.0",
+      "spdx": "MIT",
+      "version": "v1.0.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/jackc/pgservicefile",
+      "notices": [
+        {
+          "file": "texts/fc505773403fe869ed64cc2235cdd13988a427bb7e3a7e7004a3f4b27420f8fc.txt",
+          "member": "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761/LICENSE",
+          "sha256": "fc505773403fe869ed64cc2235cdd13988a427bb7e3a7e7004a3f4b27420f8fc"
+        }
+      ],
+      "sha256": "c9e31c91aebf96eb246bd410d1849cc7666d955a1e20ca2eba1c30b4eb89335f",
+      "source": "https://pkg.go.dev/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+      "spdx": "MIT",
+      "version": "v0.0.0-20240606120523-5a60cdf6a761"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:rWQc5FwZSPX58r1OQmkuaNicxdmExaEz5A2DO2hUuTk=",
+      "indirect": false,
+      "kind": "gomod",
+      "name": "github.com/jackc/pgx/v5",
+      "notices": [
+        {
+          "file": "texts/467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507.txt",
+          "member": "github.com/jackc/pgx/v5@v5.7.6/LICENSE",
+          "sha256": "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507"
+        }
+      ],
+      "sha256": "01815eb2e1ef9e653494056d09b2990d03a6970c340ae0379644315cf635f647",
+      "source": "https://pkg.go.dev/github.com/jackc/pgx/v5@v5.7.6",
+      "spdx": "MIT",
+      "version": "v5.7.6"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:PR8nw+E/1w0GLuRFSmiioY6UooMp6KJv0/61nB7icHo=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "github.com/jackc/puddle/v2",
+      "notices": [
+        {
+          "file": "texts/2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057.txt",
+          "member": "github.com/jackc/puddle/v2@v2.2.2/LICENSE",
+          "sha256": "2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057"
+        }
+      ],
+      "sha256": "f1f0789098a0bcb5ff3c7024f9ee387a6748446e1bc6713b13a63d763a9fb11e",
+      "source": "https://pkg.go.dev/github.com/jackc/puddle/v2@v2.2.2",
+      "spdx": "MIT",
+      "version": "v2.2.2"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:STpn5XsHlHGcecLmMFCtg7mqq0RnD+zFr4uzukfVhBw=",
+      "indirect": false,
+      "kind": "gomod",
+      "name": "github.com/rabbitmq/amqp091-go",
+      "notices": [
+        {
+          "file": "texts/2fa3f380607b1591fa0e0962f70a1bd8b648427832abb647be85b141574be3c2.txt",
+          "member": "github.com/rabbitmq/amqp091-go@v1.10.0/LICENSE",
+          "sha256": "2fa3f380607b1591fa0e0962f70a1bd8b648427832abb647be85b141574be3c2"
+        }
+      ],
+      "sha256": "5caf2378d1d4a1e4109da5c5e67bcd368127c03bad018cce6756743b52ddd884",
+      "source": "https://pkg.go.dev/github.com/rabbitmq/amqp091-go@v1.10.0",
+      "spdx": "BSD-2-Clause",
+      "version": "v1.10.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "go.opentelemetry.io/auto/sdk",
+      "notices": [
+        {
+          "file": "texts/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt",
+          "member": "go.opentelemetry.io/auto/sdk@v1.2.1/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "sha256": "a08a16fc0a7041cdb875f47a260a56000632212c85f65a302a043c76380c8335",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk@v1.2.1",
+      "spdx": "Apache-2.0",
+      "version": "v1.2.1"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:8yPrr/S0ND9QEfTfdP9V+SiwT4E0G7Y5MO7p85nis48=",
+      "indirect": false,
+      "kind": "gomod",
+      "name": "go.opentelemetry.io/otel",
+      "notices": [
+        {
+          "file": "texts/1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40.txt",
+          "member": "go.opentelemetry.io/otel@v1.39.0/LICENSE",
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
+        }
+      ],
+      "sha256": "bc050a9c5e07e09a8dba7dd70fdc31c821114bc87910e9d027218cf25ef62a72",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel@v1.39.0",
+      "spdx": "Apache-2.0",
+      "version": "v1.39.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:d1UzonvEZriVfpNKEVmHXbdf909uGTOQjA0HF0Ls5Q0=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "go.opentelemetry.io/otel/metric",
+      "notices": [
+        {
+          "file": "texts/1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40.txt",
+          "member": "go.opentelemetry.io/otel/metric@v1.39.0/LICENSE",
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
+        }
+      ],
+      "sha256": "75c1ba2a79f0b556d16a818591d199d8c82804c7b78a4b4f675985470420000d",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/metric@v1.39.0",
+      "spdx": "Apache-2.0",
+      "version": "v1.39.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:nMLYcjVsvdui1B/4FRkwjzoRVsMK8uL/cj0OyhKzt18=",
+      "indirect": false,
+      "kind": "gomod",
+      "name": "go.opentelemetry.io/otel/sdk",
+      "notices": [
+        {
+          "file": "texts/1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40.txt",
+          "member": "go.opentelemetry.io/otel/sdk@v1.39.0/LICENSE",
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
+        }
+      ],
+      "sha256": "6bde5d32bc909ae2c3eaf4277b43ee811c007df71681609e73704b587b7b5a9f",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/sdk@v1.39.0",
+      "spdx": "Apache-2.0",
+      "version": "v1.39.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:2d2vfpEDmCJ5zVYz7ijaJdOF59xLomrvj7bjt6/qCJI=",
+      "indirect": false,
+      "kind": "gomod",
+      "name": "go.opentelemetry.io/otel/trace",
+      "notices": [
+        {
+          "file": "texts/1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40.txt",
+          "member": "go.opentelemetry.io/otel/trace@v1.39.0/LICENSE",
+          "sha256": "1ae07514be1d7bb33f0698f8d91fb51b8b9fe1463157ec1c72081a49b9bc6f40"
+        }
+      ],
+      "sha256": "da9a3bda6281f72c041e00c76e794156cdb43228255650c2f323ee04ba9f632c",
+      "source": "https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.39.0",
+      "spdx": "Apache-2.0",
+      "version": "v1.39.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:kJNSjF/Xp7kU0iB2Z+9viTPMW4EqqsrywMXLJOOsXSE=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "golang.org/x/crypto",
+      "notices": [
+        {
+          "file": "texts/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt",
+          "member": "golang.org/x/crypto@v0.37.0/LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        },
+        {
+          "file": "texts/96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc.txt",
+          "member": "golang.org/x/crypto@v0.37.0/PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+        }
+      ],
+      "sha256": "7ce6b2be21be1ce9e04dc784830e08931f09b5903596b8017839322c9e828667",
+      "source": "https://pkg.go.dev/golang.org/x/crypto@v0.37.0",
+      "spdx": "BSD-3-Clause",
+      "version": "v0.37.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:AauUjRAJ9OSnvULf/ARrrVywoJDy0YS2AwQ98I37610=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "golang.org/x/sync",
+      "notices": [
+        {
+          "file": "texts/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt",
+          "member": "golang.org/x/sync@v0.13.0/LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        },
+        {
+          "file": "texts/96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc.txt",
+          "member": "golang.org/x/sync@v0.13.0/PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+        }
+      ],
+      "sha256": "4bdaaffe69cc7c997cff97cd81dc9c6777777bd311175f100f76b049bbbe7ed9",
+      "source": "https://pkg.go.dev/golang.org/x/sync@v0.13.0",
+      "spdx": "BSD-3-Clause",
+      "version": "v0.13.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:CvCKL8MeisomCi6qNZ+wbb0DN9E5AATixKsvNtMoMFk=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "golang.org/x/sys",
+      "notices": [
+        {
+          "file": "texts/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt",
+          "member": "golang.org/x/sys@v0.39.0/LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        },
+        {
+          "file": "texts/96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc.txt",
+          "member": "golang.org/x/sys@v0.39.0/PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+        }
+      ],
+      "sha256": "65444efd299ce78bc457588bc2061e69fb5ceadec70220eeda39657402ad4b1b",
+      "source": "https://pkg.go.dev/golang.org/x/sys@v0.39.0",
+      "spdx": "BSD-3-Clause",
+      "version": "v0.39.0"
+    },
+    {
+      "basis": "LICENSE contents",
+      "h1": "h1:dd5Bzh4yt5KYA8f9CJHCP4FB4D51c2c6JvN37xJJkJ0=",
+      "indirect": true,
+      "kind": "gomod",
+      "name": "golang.org/x/text",
+      "notices": [
+        {
+          "file": "texts/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt",
+          "member": "golang.org/x/text@v0.24.0/LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+        },
+        {
+          "file": "texts/96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc.txt",
+          "member": "golang.org/x/text@v0.24.0/PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+        }
+      ],
+      "sha256": "f585335a57a6fa5fa0c0bf319b45f0909e5ff1aba91e8567187ba8e423084c00",
+      "source": "https://pkg.go.dev/golang.org/x/text@v0.24.0",
+      "spdx": "BSD-3-Clause",
+      "version": "v0.24.0"
+    },
+    {
+      "basis": "root license",
+      "commit": "72cecff858a5a18662c5d9d1a4764c53ebc98317",
+      "kind": "source",
+      "name": "coze-dev/coze-studio",
+      "notices": [
+        {
+          "file": "texts/c7753ba152a5a30242a6b80bd1761a96b517323e75cea9c1d57e30984883a8c4.txt",
+          "member": "coze-studio-0.5.1/AUTHORS",
+          "sha256": "c7753ba152a5a30242a6b80bd1761a96b517323e75cea9c1d57e30984883a8c4"
+        },
+        {
+          "file": "texts/69849221bfb90053de2134ef5e6d540287b4b98062326492f1f96f5da685524b.txt",
+          "member": "coze-studio-0.5.1/LICENSE-APACHE",
+          "sha256": "69849221bfb90053de2134ef5e6d540287b4b98062326492f1f96f5da685524b"
+        }
+      ],
+      "sha256": "81f3a3e11750753115d838b75218c8bb20d6e8e1683d2f3c6ba10b46a36a89ed",
+      "source": "https://github.com/coze-dev/coze-studio/tree/72cecff858a5a18662c5d9d1a4764c53ebc98317",
+      "spdx": "Apache-2.0",
+      "version": "v0.5.1"
+    },
+    {
+      "basis": "root license",
+      "commit": "6282a4229b045c53584e19c2ab3489c778f0bcfa",
+      "kind": "source",
+      "name": "apache/incubator-devlake",
+      "notices": [
+        {
+          "file": "texts/46b9d747c147eb72a69548353749b84a699ca8744d822068fc9fbec7bbcea0ad.txt",
+          "member": "devlake-1.0.3/LICENSE",
+          "sha256": "46b9d747c147eb72a69548353749b84a699ca8744d822068fc9fbec7bbcea0ad"
+        },
+        {
+          "file": "texts/f330981afea891a3bbfd1e82beca6466e78f2a255b1de9c987e5efcd3e70f0cf.txt",
+          "member": "devlake-1.0.3/NOTICE",
+          "sha256": "f330981afea891a3bbfd1e82beca6466e78f2a255b1de9c987e5efcd3e70f0cf"
+        }
+      ],
+      "sha256": "3123ffdd757c17cf7680b9c8ed9a5e8aa21dcc40b903e63e4c84cfa899ffd808",
+      "source": "https://github.com/apache/incubator-devlake/tree/6282a4229b045c53584e19c2ab3489c778f0bcfa",
+      "spdx": "Apache-2.0",
+      "version": "v1.0.3"
+    },
+    {
+      "basis": "root license",
+      "commit": "d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c",
+      "kind": "source",
+      "name": "ccfos/nightingale",
+      "notices": [
+        {
+          "file": "texts/c8fa34b0ac604b7adecb8c1907d60a57d8e4365c08fe6cf5b5e9b226d62ec15b.txt",
+          "member": "nightingale-9.4.1/LICENSE",
+          "sha256": "c8fa34b0ac604b7adecb8c1907d60a57d8e4365c08fe6cf5b5e9b226d62ec15b"
+        }
+      ],
+      "sha256": "9010e4836a76c6d0466a8f5d96856f1327a39603b64663e9818a6cc7eb04b752",
+      "source": "https://github.com/ccfos/nightingale/tree/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c",
+      "spdx": "Apache-2.0",
+      "version": "v9.4.1"
+    },
+    {
+      "assets": {
+        "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+        "chat_template.jinja": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+        "tiktoken.model": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315",
+        "tokenizer_config.json": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15"
+      },
+      "basis": "tokenizer bundle LICENSE",
+      "kind": "tokenizer",
+      "name": "Qwen/Qwen4-35B-A3B",
+      "notices": [
+        {
+          "file": "texts/bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a.txt",
+          "member": "LICENSE",
+          "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+        }
+      ],
+      "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "spdx": "Apache-2.0",
+      "version": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
+    }
+  ],
+  "local_restore_fixtures_examined": {
+    "FieldTrace-Flow13.zip.bin": "7b5d0062f9ebd03c3c43025e3c78c863ac3fd99b2bcf5c4c36b448ed8a95d2fc",
+    "raw.zip.bin": "7dd2eff3bed447691a72a454cbb86839792a308fb66f4ec60b96a79188456512"
+  },
+  "schema": "ft-notices-v1",
+  "supplements": {
+    "sources/GPL-3.0.txt": {
+      "sha256": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
+      "source": "https://github.com/spdx/license-list-data/blob/v3.26.0/text/GPL-3.0-only.txt"
+    },
+    "sources/sqlite-vec-v0.1.9/LICENSE-APACHE.txt": {
+      "sha256": "a38070a94d4afd9cd710e3ce67bd1de78097cfe1784c1f0109ac95d3c196bfdc",
+      "source": "https://github.com/asg017/sqlite-vec/blob/e9f598abfa0c06b328d8fe5da9c3760cce74be10/LICENSE-APACHE"
+    },
+    "sources/sqlite-vec-v0.1.9/LICENSE-MIT.txt": {
+      "sha256": "6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea",
+      "source": "https://github.com/asg017/sqlite-vec/blob/e9f598abfa0c06b328d8fe5da9c3760cce74be10/LICENSE-MIT"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: ft38-migrate, namespace: fieldtrace}
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 180
+  template:
+    metadata: {labels: {app: ft38-migrate, instance: fieldtrace}}
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 35
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: runtime
+        image: fieldtrace/runtime:release40
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        command: ["sh","-ec","ft38 migrate && exec python -B -m cloud38.graph --setup"]
+        env:
+        - name: FT_DATABASE_URL
+          valueFrom: {secretKeyRef: {name: ft38-app, key: FT_DATABASE_URL}}
+        - {name: FT37_SCOPE, value: cloud38}
+        resources:
+          requests: {cpu: 100m, memory: 150Mi}
+          limits: {cpu: 1100m, memory: 512Mi}
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: tmp
+        emptyDir: {sizeLimit: 64Mi}

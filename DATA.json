@@ -1,0 +1,95 @@
+{
+  "catalog_sha256": "a74e4ebfe9af0304689feafcba088dc22de37eba370f6b9cdf8fc3334c53a1c6",
+  "license": "Apache-2.0",
+  "model": {
+    "artifacts": {
+      "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf": "30782cc438e6bf541166a1794252426276413fcb038ad1acd742ebc543011ee8",
+      "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+    },
+    "inference": "llama.cpp b13418",
+    "license": "Apache-2.0",
+    "license_sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+    "original_receipts_archive_sha256": "7dd2eff3bed447691a72a454cbb86839792a308fb66f4ec60b96a79188456512",
+    "quant": {
+      "card_sha256": "5ef6b5573cbb545ac90f877ba31b7057e0f46b97324ee1c2352c3d7147578699",
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+    },
+    "qwen": {
+      "card_sha256": "eed00fb5a379276532f6441312e56ef0d80d1c51d429e72a1438cec40048db42",
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8"
+    },
+    "weights_included": false
+  },
+  "scope": "FieldTrace contributions only",
+  "sources": {
+    "coze": {
+      "change": "FieldTrace parsed and normalized schema, inferred edges, projected source spans and indexed aliases.",
+      "commit": "72cecff858a5a18662c5d9d1a4764c53ebc98317",
+      "counts": {
+        "Tag": 990,
+        "Text": 1381,
+        "aliases": 165,
+        "cards": 53,
+        "files": 197,
+        "models": 53
+      },
+      "evidence": "2eef8c9a7443a26692d9a48f136991ee807791378b62c61398ebb93dc8c64853",
+      "license": "Apache-2.0",
+      "projection": "e811aefa49c73d13b6b2994cf60ea583cc90beeda932e6283633734dd9acaab0",
+      "registered_lines": 777,
+      "repo": "coze-dev/coze-studio",
+      "restored": "5cdb3ee428d6f6017829da023ccb84cb4e92acd972ff708c80fb32cba3d79e43",
+      "scope": "backend",
+      "sha256": "81f3a3e11750753115d838b75218c8bb20d6e8e1683d2f3c6ba10b46a36a89ed",
+      "tag": "v0.5.1"
+    },
+    "lake": {
+      "change": "FieldTrace parsed and normalized schema, inferred edges, projected source spans and indexed aliases.",
+      "commit": "6282a4229b045c53584e19c2ab3489c778f0bcfa",
+      "counts": {
+        "Predicate": 124,
+        "Tag": 10738,
+        "Text": 5011,
+        "aliases": 1588,
+        "cards": 483,
+        "files": 698,
+        "models": 492
+      },
+      "evidence": "5ef0d43b117c8c471c7c90b5d9237561cce2d14112c8ed05ededf72bc8e34119",
+      "license": "Apache-2.0",
+      "projection": "85b1b8c8904ead1f5fe645bc45eaf423a8fb97c4591cc07b1a73836a5135ad8b",
+      "registered_lines": 6327,
+      "repo": "apache/incubator-devlake",
+      "restored": "b96a76a1af39b9715ffc3c204242122c53d3649134a64e54ddb56a16615cb416",
+      "scope": "backend",
+      "sha256": "3123ffdd757c17cf7680b9c8ed9a5e8aa21dcc40b903e63e4c84cfa899ffd808",
+      "tag": "v1.0.3"
+    },
+    "night": {
+      "change": "FieldTrace parsed and normalized schema, inferred edges, projected source spans and indexed aliases.",
+      "commit": "d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c",
+      "counts": {
+        "Predicate": 10,
+        "Tag": 923,
+        "Text": 711,
+        "aliases": 220,
+        "cards": 62,
+        "files": 133,
+        "models": 62
+      },
+      "evidence": "5ae7d9b724d22d38c61f972d6fbbe865736bc7de877acd2dcb4003be1d0075cc",
+      "license": "Apache-2.0",
+      "projection": "6279a33beb11c37e4549b6059c3925e072b61f200f9bb1a8e672786cfda41f55",
+      "registered_lines": 870,
+      "repo": "ccfos/nightingale",
+      "restored": "f12c98b8121830a7922f3839858d9908dd42406cc543cbd68d6f2daf886d5587",
+      "scope": ".",
+      "sha256": "9010e4836a76c6d0466a8f5d96856f1327a39603b64663e9818a6cc7eb04b752",
+      "tag": "v9.4.1"
+    }
+  }
+}
