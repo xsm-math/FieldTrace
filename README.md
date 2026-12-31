@@ -1,103 +1,127 @@
-# FieldTrace · 从 Go 字段到有源码依据的连接路径
+# FieldTrace
 
-输入一个字段名或业务问题，工作台显示命中的实体、逐跳连接列、源码文件与行号。多个实体符合时要求澄清，证据缺失时返回缺失状态。本发行候选覆盖 Nightingale、Coze Studio 和 Apache DevLake 的三个固定快照。默认用规则规划做可重复演示，工具检索、队列、持久化和恢复均实际执行。
+[![独立部署与故障恢复 CI](https://github.com/xsm-math/FieldTrace/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/xsm-math/FieldTrace/actions/workflows/verify.yml)　[Apache-2.0](LICENSE)　·　[一键复现](#一键复现)　·　[架构](#架构)　·　[故障演练](#故障演练)　·　[实测结果](#实测结果)
 
-[Apache-2.0](LICENSE) · [署名与许可边界](NOTICE.md) · [语义词表和关系图来源](DATA_PROVENANCE.md)
+**从 Go 业务源码查字段、找连接路径，逐跳给出可以核对的文件和行号。** FieldTrace 把字段检索做成可恢复的 Agent 任务。开发者可以在写 SQL 前核对连接条件，也可以在 Worker 中断后，凭同一个任务 ID 查看接管结果。
 
-本版本只发布独立运行所需的源码、投影、别名及声明。运行 `python3 -B rights.py` 可离线核对许可证、第三方文本、上游固定版本和数据清单。构建以只读挂载读取完整上游 ZIP，最终镜像仅保留检索图和 MCP 登记的证据行。模型权重不在交付范围内。
+> **从一条用户令牌出发，怎样查到用户所属的组？**
+>
+> 在 Nightingale 中，第一跳按 `username` 找用户，第二跳改用 `id` 找成员记录，第三跳才按 `group_id` 找组。漏掉中间表，或把第一跳也写成按 ID 连接，都会查错。
 
-## 一条命令验收
+![Nightingale 查询实拍。左侧显示四个实体、三组连接列和九处源码证据，右侧显示两个在线 Worker、十个检查点和一次结果写入。](docs/assets/workbench.png)
 
-在**独立、可信的本地环境**中解压后进入含本文件的目录。使用 Linux x86-64 或 WSL2 的 Linux 终端，Python 3.11+ 标准库、Docker Engine、Docker Compose v2（支持 `--wait`）、本机 Docker 驱动的 BuildKit。确保当前用户有 Docker 权限，端口 18541 空闲。建议 4 核、4 GiB 可用容器内存，串行运行演示。默认不需要 GPU、模型权重、外部数据库、API 密钥或另一工程。
+上图为 Cloud40 本地工作台实拍。默认 Mock 负责规则规划，检索、MCP 工具、源码校验和任务持久化均实际执行。截图隐藏了临时任务、线程和容器标识。
+
+## 如何核对这条路径
+
+| 连接条件 | 从哪里判断 |
+| --- | --- |
+| `UserToken.username = User.username` | [令牌字段](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user_token.go#L11) 和 [用户清理令牌时的过滤条件](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user.go#L471) |
+| `User.id = UserGroupMember.user_id` | [用户主键](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user.go#L94) 和 [按用户 ID 查找成员记录的条件](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user.go#L463) |
+| `UserGroupMember.group_id = UserGroup.id` | [成员表的组标识](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user_group_member.go#L11) 和 [组对成员表的过滤条件](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user_group.go#L78) |
+
+这里的三条边来自字段声明和业务操作的**推断**。源码可以支持这些等式，但无法证明线上数据库建了外键。FieldTrace 不连接业务库，也不执行生成的 SQL。
+
+<details>
+<summary><b>只有字段名时，会直接猜一张表吗？</b>　查看同名消歧实拍</summary>
+
+问「字段 username 在哪张表？」会同时命中 `User` 和 `UserToken`。选择 `User` 再提交，工作台返回 `User.username` 和 [models/user.go 第 95 行](https://github.com/ccfos/nightingale/blob/d62bd97e68eaf0b1d9fcb4a7f6534d6340d79d4c/models/user.go#L95)。缺少证据时单独返回未找到或证据不足。
+
+<img src="docs/assets/clarify.png" alt="工作台给出 User 和 UserToken 两个候选，等待补充信息" width="590">
+
+</details>
+
+## 一键复现
+
+需要 Linux x86-64 或 WSL2、Python 3.11+、Docker Engine 和 Compose v2，建议 4 核、4 GiB 容器内存。首次联网获取锁定依赖，默认无需显卡、模型或 API 密钥。
 
 ```sh
+git clone https://github.com/xsm-math/FieldTrace.git
+cd FieldTrace
 python3 -B ft.py reproduce
 ```
 
-首次联网获取锁定文件及缺少的基础镜像。依次校验源码、准备依赖、离线构建、运行 Go 测试、启动 PostgreSQL 和 RabbitMQ、执行迁移、启动 API 与两个 Worker、走工作台 HTTP 入口验收、停止容器。成功会打印 `PASS` 和任务前缀。结果在 `.data/default/check-*.json`，包括任务 ID、Worker、事件、证据坐标、哈希、回执与业务结果计数。使用 `--out` 指定一个不存在的新文件。失败时检查最后一个出错步骤，服务已启动后尽量自动停栈。
+看到 `PASS … tasks 4` 即完成验收。脚本构建镜像、迁移数据库、启动两个 Worker，检查关联、字段、消歧、缺失、重复请求和故障接口隔离，随后自动停服。验收记录保存在 `.data/default/check-*.json`。
 
-验收覆盖三跳连接、列定位、同名澄清、无证据、并发重复提交、同键异参冲突、故障参数拒绝与两条演练路由不可访问。检查每个答复引用的源码行和固定仓库是否一致。仅是接口与回归样例，不能据此计算陌生仓准确率。
+**自己操作工作台**　运行 `python3 -B ft.py up`，打开 [127.0.0.1:18541](http://127.0.0.1:18541/)，选择 Nightingale，粘贴下方问题。展开「源码证据」和「节点执行轨迹」，结束后执行 `python3 -B ft.py stop`。
 
-## 交互体验
-
-```sh
-python3 -B ft.py up
-python3 -B ft.py status
-python3 -B ft.py check
-python3 -B ft.py stop
+```text
+从用户令牌 UserToken 通过用户 User、用户组成员 UserGroupMember 到用户组 UserGroup，如何连表？
 ```
 
-启动后打开 [工作台](http://127.0.0.1:18541/)，选 Nightingale，试问「从用户令牌 UserToken 通过用户 User、用户组成员 UserGroupMember 到用户组 UserGroup，如何连表？」或「字段 username 在哪张表？」。复制任务 ID 可重新查看事件。也可以直接调用 API，每次新业务请求使用新 ID。
+[本地 Qwen、HTTP 示例、离线构建与清理](docs/operations.md) · [kind 双副本部署](docs/operations.md#本地-kubernetes) · [远程 CI 记录](https://github.com/xsm-math/FieldTrace/actions/runs/52958720186)
 
-```sh
-curl -sS http://127.0.0.1:18541/tasks -H 'Content-Type: application/json' \
-  -d '{"task_id":"demo-01","repo":"night","mode":"mock","question":"User.last_active_time 是哪一列？","followup":"","timeout_ms":180000}'
-curl -sS http://127.0.0.1:18541/tasks/demo-01
-```
-
-`stop` 保留数据卷。确认不再需要当前目录所对应的实例数据后才运行 `python3 -B ft.py purge --confirm`。演练实例须另加 `--lab`。先停止实例再移动目录。避免复制已初始化的 `.data`，其中包含本实例身份及凭据。保留本地文件权限，勿上传该目录、容器环境、数据库卷或跟踪日志。
-
-## 可恢复执行与故障隔离
+## 架构
 
 ```mermaid
-flowchart LR
-    UI[浏览器或 HTTP 客户端] --> API[Go API]
-    API -->|任务和 Outbox 同事务| DB[(PostgreSQL)]
-    DB --> PUB[Outbox 发布器]
-    PUB -->|确认后记账| MQ[RabbitMQ]
-    MQ --> W[Go Worker × 2]
-    W -->|租约和 fence| DB
-    W --> G[Python LangGraph]
-    G -->|节点 checkpoint 与调用回执| DB
-    G --> M[只读 MCP]
-    M --> S[字段图和固定源码]
-    G --> P[规则或本地 Qwen]
+flowchart TB
+    UI["工作台 / HTTP"] --> API["Go API<br/>幂等 · 背压 · 取消"]
+    API -->|任务与 Outbox 同事务| PG[("PostgreSQL")]
+    PG -->|待发事件| PUB["Outbox 发布器"]
+    PUB -->|发布确认| MQ["RabbitMQ"]
+    MQ -->|任务 ID| W["Go Worker × 2"]
+    W -->|租约与结果提交| PG
+    W --> G["LangGraph<br/>消歧 → 召回 → 计划 → 校验"]
+    G -->|检查点与回执| PG
+    G --> P["规则规划 / 本地 Qwen"]
+    G --> M["只读 MCP"]
+    M --> S["Schema 图与源码行"]
+    classDef data fill:#eff6ff,stroke:#4971b8,color:#172554
+    classDef run fill:#f1efff,stroke:#7061c9,color:#312e81
+    class PG,S data
+    class W,G run
 ```
 
-Go 管理任务幂等、背压、租约与最终提交。LangGraph 使用线程恢复节点进度，写入受任务所有权和 fence 约束。Schema 图表达数据关系，执行图决定下一步操作。任务分发允许重复，旧所有者不能覆盖新结果。模型返回到回执提交之间发生故障可能重复推理。业务结果去重不保证外部调用只执行一次。
+| 要解决的问题 | 设计与源码 |
+| --- | --- |
+| 同名列很多，模型上下文有限 | [混合召回](app/flow15/recall.py)结合业务别名、字段与关系图。[首轮证据预算](app/agent16/gate.py)限制为 8 张候选表、512 Token，证据不足才按预算补检索。 |
+| 模型选出的路径能否落到源码 | [校验器](app/agent16/proof.py)根据计划独立重建只读工具请求，复核连接列、方向和来源。模型给出的行号不能直接成为证据。 |
+| 重发消息、旧 Worker 迟到 | [Go 任务事务](runtime/store.go)用 `task_id` 管业务幂等和租约代次。[消费端](runtime/broker.go)在持久化结果、重试安排或确认无需再处理后才 ACK。 |
+| 推理已完成，任务还没提交 | [LangGraph 执行图](app/cloud35/graph.py)用 `thread_id` 找检查点，凭调用 ID 复用已落库回执。写入前核验 Worker 与代次，防止旧执行者覆盖新结果。 |
+
+Schema 图描述表之间如何连接，LangGraph 执行图决定下一步查什么、从哪里恢复。前者用于检索，后者保存执行进度。
+
+## 故障演练
 
 ```sh
 python3 -B ft.py reproduce --lab
 ```
 
-演练使用单独的 `fieldtrace_lab` 构建标签、运行开关、随机项目 ID、网络、凭据、卷和端口 18542。默认 Go 二进制不注册演练路由，误设运行开关也无法开启。演练仅用 Mock，确认回执已提交、业务结果尚未提交，才强制终止本项目中对应的 Worker 容器。等待另一 Worker 以更高 fence 接管，检查复用回执、物理返回一次、业务结果一条，并恢复两个 Worker。演练期间不要提交其他请求。
+在独立演练实例中，脚本等待 **规划回执已提交、业务结果仍为 0**，再强制终止正在处理该任务的 Worker。另一名 Worker 必须完成接管。正式构建不注册演练接口。请串行运行两种配置。
 
-## 本地模型可选验收
+| 阶段 | 实际观察 |
+| --- | --- |
+| Worker A 领取 | 租约代次 1，规划返回一次，回执落库，然后中断 |
+| 租约过期 | 任务重新入队，Worker B 获取代次 2，读取节点检查点 |
+| Worker B 完成 | 复用已有回执，业务结果只写入一次。此次从发起终止到观察到完成为 **6.33 秒** |
 
-先停止默认实例。另行准备受信的本机 OpenAI 兼容服务，监听 `127.0.0.1:18376`，别名 `fieldtrace-qwen`，支持结构化输出。使用同一源码目录和同一用户。此包不启动或下载模型。
+<details>
+<summary>展开查看这次接管的 15 条工作台事件，最新事件在上方</summary>
 
-```sh
-python3 -B ft.py up --model
-# 在单独终端运行并保持前台
-python3 -B ft.py model-bridge
-# 另一个终端
-python3 -B ft.py check --model
-```
+<img src="docs/assets/recovery.png" alt="接管事件实拍，先回执提交、演练暂停与租约过期，再由新 Worker 领取、读取检查点、复用回执、提交结果" width="400">
 
-桥接进程只访问本机 18378 与 18376，模型无需绑定局域网。每次启动模型实例更新跨任务投票缓存的签名密钥。更换模型须停栈并重新启动。`check --model` 对含补充语境的三跳问题要求模型返回事件和正 Token 数，不接受门控或缓存代替本次物理调用。模型身份由服务提供方保证，客户端不验证权重。完成后中断桥接进程，执行 `python3 -B ft.py stop`。未开启模型时工作台禁用模型选项，API 也拒绝该模式。
+</details>
 
-## 可选的独立 Kubernetes 演示
+这是单次 Mock 演练。[验收脚本](check.py)会核对接管者、代次、回执和写入次数。RabbitMQ 允许重复投递。若模型已返回而回执尚未落库，外部推理仍可能重跑，业务结果去重不保证模型只被调用一次。
 
-使用本机 [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) 和 kubectl。先停 Compose，确认没有同名集群和同名配置文件。以下命令只用于新建的可丢弃单节点集群。
+## 实测结果
 
-```sh
-python3 -B ft.py build
-export KUBECONFIG="$PWD/.data/ft40.kubeconfig"
-kind create cluster --name ft40 --image kindest/node:v1.35.0 --wait 150s
-python3 -B kube.py up
-python3 -B kube.py status
-python3 -B check.py --port 18540 --out .data/kind-check.json
-python3 -B kube.py stop
-# 仅在确认不再保留这个临时集群及其卷后执行
-kind delete cluster --name ft40
-```
+**Cloud40 发布验收。** [GitHub Actions](https://github.com/xsm-math/FieldTrace/actions/runs/52958720186/job/163966033932) 在 Ubuntu 24.04 跑通 4 个正式场景和 1 个故障场景。另用本机 Qwen3-4B 复验上面的三跳样例，完成 1 次真实模型调用，消耗 192 Token，返回 9 处源码坐标，结果与规则规划一致。这个样例只验证链路。
 
-控制器核对本机端口、节点、上下文和命名空间所有权。`up` 载入本机构建的正式镜像，创建随机 Secret、持久卷与迁移 Job，确认两名消费者就绪后转发至 [本机 18540](http://127.0.0.1:18540/)。`stop` 对空闲实例停转发并缩至零，保留 PVC。已另行安装 KEDA 时可选 `python3 -B kube.py keda`，使用 RabbitMQ 队列在 1–2 副本间调节。先完成固定双副本检查。此演示默认 Mock，不要求安装集群插件。
+**缓存能省多少推理？** 以下为 Cloud37 引入[跨任务缓存](app/cloud37/graph.py)时的历史对照。Qwen3-4B、CPU 4 线程、双 Worker、单推理槽。每组 27 个输入 × 4 轮，每轮含 24 道计分题和 3 个澄清探针。
 
-## 构建、审计和边界
+| 同机对照 | 任务/分钟 ↑ | 端到端 P95 ↓ | 模型调用 | Token | 主集正确 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cloud36 同期复跑 | 9.84 | 22.60 s | 84 | 27,520 | 72/96 |
+| Cloud37 空缓存 | 9.98 | 21.44 s | 84 | 27,520 | 72/96 |
+| Cloud37 混合重放 | 17.36 | 18.61 s | 47 | 15,821 | 72/96 |
 
-- `python3 -B ft.py prepare` 单独准备输入。首次需要访问 Docker Hub、GitHub codeload、Hugging Face、PyPI 文件源与 Go 模块代理。版本见 [镜像锁](images.json)、[输入摘要](deploy/runtime.sha256) 和 [依赖锁](deps.lock.json)。按[镜像摘要](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)与 Linux amd64 配置 ID 核对。RabbitMQ 使用 [4.4.2](https://www.rabbitmq.com/release-information)。镜像本地别名由脚本按摘要建立，勿跳过准备直接运行 Compose。
-- 预热后可执行 `python3 -B ft.py reproduce --offline --fresh`。`--fresh` 禁用构建层缓存。换目录时可用 `--cache DIR` 指向只含 `blind12`、`c9-tok`、`wheels`、`goproxy` 的缓存根目录，本地 Docker 也必须已有锁定镜像。哈希不匹配时停止，不能跳过验证。源码在构建时按坐标恢复注释，校验三个完整关系图的摘要。上游重新打包同一提交也可能需要重新核验。
-- 入口见 [Go API](runtime/api.go)、[执行图](app/cloud38/graph.py)、[投票缓存](app/cloud37/policy.py)、[只读工具](app/agent16/mcpserver.py)、[验收断言](check.py)。源码目录保留模块原有版本名。发行范围为这条可运行链路，历史训练、基准数据和内部实验入口不随包交付。
-- 在未运行过的纯源码目录执行 `python3 -B scan.py .`。在 Git 工作树中先用 `git archive HEAD` 导出到空目录再扫描。扫描器拒绝运行态目录、凭据特征、机器路径、危险链接及无法检查的归档。SHA256SUMS 用于识别文件变更，不能替代可信签名。手动 CI 只读取仓库并执行两种配置，不上传运行数据。
-- 仅适用于受信单用户本地演示。工作台没有多租户认证，内部数据库和队列未配置 TLS。拥有本机 Docker 或集群管理权限的人可以读取实例秘密。不要开放服务端口或公开构建镜像。详见 [第三方声明](NOTICE.md) 和 [SBOM](third_party/components.cdx.json)。
+混合重放复用了 37 次规划选择，Token 较同期复跑减少 **42.51%**。首次查询没有稳定提速。重复的 24 题每轮答对 18 题，缓存也会复用错误选择。这组结果只适用于已见仓库和指定负载，不能推算陌生仓库准确率。
+
+[实验方法、错例与计算方法](docs/evaluation.md) · [逐轮汇总 CSV](docs/rounds.csv) · [发布前的早期扫描器](https://github.com/xsm-math/FieldTrace/tree/legacy/pre-cloud40)
+
+## 适用范围
+
+Cloud40 随包提供 Nightingale、Coze Studio 和 Apache DevLake 三个固定快照的检索数据，覆盖 607 个实体、7,974 个登记源码位置。当前入口不支持直接上传任意仓库。仅适用于受信单用户的本地环境，工作台没有多租户认证。请勿对公网开放端口或上传 `.data`、运行镜像和跟踪日志。
+
+[部署与安全边界](docs/operations.md) · [数据来源](DATA_PROVENANCE.md) · [许可与署名](NOTICE.md) · [第三方清单](third_party/README.md) · [SBOM](third_party/components.cdx.json)

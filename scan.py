@@ -15,6 +15,13 @@ from zipfile import ZipFile
 
 LIMIT, TOTAL = 32 << 20, 256 << 20
 MEMBERS, DEPTH = 12000, 4
+# Reviewed screenshots contain only IHDR, IDAT and IEND chunks. Check both
+# path and bytes independently of SHA256SUMS. New pixels need a fresh review.
+REVIEWED_SCREENSHOTS = {
+    "docs/assets/workbench.png": "36b7a2af4ef3c5ea293c0dde43a5d27997a55cc21f25561ec26bb4324e5b0b6d",
+    "docs/assets/clarify.png": "f9de8a4eeaaa9921b1254ddd06d057bb80805445426d352757732041796b2a8e",
+    "docs/assets/recovery.png": "bfa323e10f16b6e36ffdd005e431435d9e1477bc901b09da6b514465389d40ef",
+}
 CACHE = {".data", "__pycache__", ".venv", ".pytest_cache", ".mypy_cache", "node_modules"}
 BIN = {".exe", ".whl", ".dll", ".pyc", ".gguf", ".pt", ".safetensors", ".so", ".o",
        ".pyd", ".a", ".db", ".sqlite", ".sqlite3", ".dmp", ".test", ".log"}
@@ -165,6 +172,12 @@ class _Scan:
             self.block(path,"total_budget_exceeded")
             return
         suffix=Path(path).suffix.lower()
+        if depth == 0 and path in REVIEWED_SCREENSHOTS:
+            if sha256(data).hexdigest() != REVIEWED_SCREENSHOTS[path]:
+                self.block(path, "screenshot_review_required")
+            else:
+                self.counts["reviewed_screenshots"] += 1
+            return
         is_zip=data.startswith((b"PK\x03\x04",b"PK\x05\x06")) or suffix==".zip"
         is_gz=data.startswith(b"\x1f\x8b") or suffix in {".gz",".gzip"}
         if is_zip or is_gz:
