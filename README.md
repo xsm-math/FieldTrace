@@ -55,21 +55,21 @@ python3 -B ft.py reproduce
 
 ```mermaid
 flowchart TB
-    UI["工作台 / HTTP"] --> API["Go API<br/>幂等 · 背压 · 取消"]
-    API -->|任务与 Outbox 同事务| PG[("PostgreSQL")]
-    PG -->|待发事件| PUB["Outbox 发布器"]
-    PUB -->|发布确认| MQ["RabbitMQ"]
-    MQ -->|任务 ID| W["Go Worker × 2"]
-    W -->|租约与结果提交| PG
-    W --> G["LangGraph<br/>消歧 → 召回 → 计划 → 校验"]
+    UI["查询工作台"] -->|HTTP| API["Go API"]
+    API -->|写任务与发件箱| PG[("PostgreSQL")]
+    PUB["Outbox 发布器"] -->|读取待发项| PG
+    PUB -->|发布任务 ID| MQ["RabbitMQ"]
+    W["Go Worker × 2"] -->|消费与确认| MQ
+    W -->|续租与提交| PG
+    W -->|执行或恢复| G["LangGraph"]
     G -->|检查点与回执| PG
-    G --> P["规则规划 / 本地 Qwen"]
-    G --> M["只读 MCP"]
-    M --> S["Schema 图与源码行"]
+    G -->|规划| P["规则 / Qwen"]
+    G -->|取证| M["只读 MCP"]
+    M --> S["字段图与源码"]
     classDef data fill:#eff6ff,stroke:#4971b8,color:#172554
     classDef run fill:#f1efff,stroke:#7061c9,color:#312e81
     class PG,S data
-    class W,G run
+    class API,W,G run
 ```
 
 | 要解决的问题 | 设计与源码 |
