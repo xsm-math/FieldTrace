@@ -251,8 +251,9 @@ class BusinessRuntime(PreparedRuntime):
             else:
                 from .field19 import refine_column
                 rec=refine_column(rec,s)
-            rec=dict(rec,planner_version='v19')
-            d.update(planner_version='v19',neighborhood=rec['audit'].get('neighborhood'),
+            version='bridges-v2' if rec['route']=='graph' else 'v19'
+            rec=dict(rec,planner_version=version)
+            d.update(planner_version=version,neighborhood=rec['audit'].get('neighborhood'),
                      roles=rec['audit'].get('roles'))
         else:
             rec=refine(rec,s)
@@ -268,7 +269,7 @@ class BusinessRuntime(PreparedRuntime):
             rec=dict(rec)
             # Bind the planner to the persisted turn, even across upgrades.
             build=ballot
-            if rec.get('planner_version')=='v19':
+            if rec.get('planner_version') in ('v19','bridges-v2'):
                 if rec['route']=='graph':
                     from .path19 import graph_ballot as build
                 elif rec['route']=='column':

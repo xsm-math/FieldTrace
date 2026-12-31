@@ -17,3 +17,4 @@ __pycache__/
 *.kubeconfig
 *credentials*
 /runtime/cloud35
+/runtime/runtime

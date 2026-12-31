@@ -4,152 +4,343 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>FieldTrace · 多 Worker 查询台</title>
+<title>FieldTrace · 源码关联工作台</title>
 <style>
-:root{--ink:#17213a;--muted:#596883;--line:#dfe5ee;--blue:#5046cb;--wash:#efefff;--teal:#08735d;--amber:#935410;--red:#af3344;--mono:"Cascadia Code",Consolas,monospace}
+:root{
+  --ink:#162641;--muted:#596d85;--line:#dee6ee;--subtle:#f3f7fb;--blue:#2954cb;
+  --navy:#11203a;--wash:#edf3ff;--teal:#007760;--amber:#9c5410;--red:#b73345;
+  --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f6f8fc;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
-header{background:#fff;border-bottom:1px solid var(--line)}
-.wrap{max-width:1280px;margin:auto;padding:0 32px}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1460px;margin:auto;padding:0 clamp(16px,3.1vw,52px)}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .spread{justify-content:space-between}
-.bar{padding:15px 0}
-.brand{font-size:20px;letter-spacing:-.6px;gap:9px}
-.sub{border-left:1px solid var(--line);padding-left:14px;color:var(--muted)}
-.health{gap:20px;font-size:13px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:14px;font-weight:500;border-left:1px solid #45516a;color:#d3dff2;padding-left:15px}
+h2{font-size:16px;line-height:1.5}h3{font-size:14px}
+.muted,small,dt{color:var(--muted);font-size:12px}
+.mono,code,pre,time{font-family:var(--mono);font-size:13px}
+.ok{color:var(--teal)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:var(--navy);color:white}
+.bar{padding:13px 0;gap:18px}
+.brand{font-size:21px;letter-spacing:-.65px;gap:9px;margin-right:5px}
+.health{gap:19px;font-size:12px;color:#cbd7ec}
 .health span{display:flex;align-items:center;gap:7px}
 .health span::before,.badge::before{content:"";height:7px;width:7px;border-radius:100%;background:currentColor}
-.ok{color:var(--teal)}.warn{color:var(--amber)}.bad{color:var(--red)}
-h1,h2,h3,p,dl{margin:0}
-h1{font-size:26px;letter-spacing:-.6px}
-h2{font-size:16px}h3{font-size:14px}
-.heading{margin:26px 0 20px}
-.muted,small,dt{color:var(--muted);font-size:13px}
-.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:20px;align-items:start}
-.stack{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
-section{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 3px 12px #17213a04}
-button,input,textarea,select{border:1px solid #d4dce8;border-radius:8px;font:inherit;color:inherit;background:white;max-width:100%;padding:8px 12px}
-button,summary,select{cursor:pointer}button{font-weight:550;white-space:nowrap}
-button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.health .ok{color:#e2ebfd}.health .ok::before{background:#47d2ab;box-shadow:0 0 0 3px #47d2ab1a}
+.health .warn{color:#ffcb7f}.health .bad{color:#ffa5af}
+#find{max-width:100%;width:228px;gap:0;border-radius:7px;background:#20324e;border:1px solid #415472;overflow:hidden}
+#key,#find button{background:none;border:none;color:#fff;font-size:12px;padding:7px 10px}
+#key::placeholder{color:#bdcbdf}
+#find button{display:grid;place-items:center}
+#find button:hover{background:#3d526d}
+#find :focus-visible{outline-offset:-3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(355px,1fr);gap:18px;align-items:start;margin-top:20px}
+.stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 5px #12284905;padding:17px 20px;min-width:0}
+section>div:first-child h2>.icon,h2>.icon{color:var(--blue)}
+button,input,textarea,select{border:1px solid #cdd8e5;border-radius:7px;font:inherit;color:inherit;background:white;max-width:100%;min-width:0;padding:7px 11px}
+button,summary,select{cursor:pointer}
+button{font-weight:550;line-height:1.45}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #AAA5FF;outline-offset:2px}
-.solid{background:var(--blue);color:white;border-color:var(--blue);padding:9px 19px}
-.solid:hover:not(:disabled){color:white;background:#3b31b0}
-.link{background:transparent;color:var(--blue);border:0;padding:3px}
+:focus-visible{outline:3px solid #749eff;outline-offset:2px}
+.solid{background:var(--blue);color:white;border-color:var(--blue);padding:8px 16px;justify-content:center}
+.solid:hover:not(:disabled){color:white;background:#1d42ac}
+.link{background:transparent;color:var(--blue);border:0;padding:2px;font-size:13px}
 .link:hover{text-decoration:underline}
-.compact{font-size:13px;padding:5px 9px}
-input{min-width:0;flex:1;width:100%}
-.mono,code,pre,dd{font-family:var(--mono);font-size:13px}
-textarea{display:block;width:100%;min-height:106px;resize:vertical;font-size:16px;padding:14px;line-height:1.7;margin:15px 0 10px}
-.options{gap:9px}.options select{font-size:13px}
-.foot{margin-top:15px}.foot .row{gap:11px}
-.note{background:#fff2e0;color:#824409;padding:9px 13px;border-radius:8px;margin-bottom:14px}
-.badge{display:inline-flex;align-items:center;gap:6px;background:#f3f5fa;font-size:13px;padding:3px 10px;border-radius:20px}
-.badge.ok{background:#e3f6ef}.badge.bad{background:#fff0f2}.badge.warn{background:#fff4df}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:16px 0}
-.metrics div{min-width:0;background:#f6f8fc;padding:9px 3px;border-radius:8px}
-dt{font-size:12px}dd{margin:2px 0 0;font-size:17px;font-weight:600;line-height:1.5}
-.thread{margin-top:10px;font:12px/1.6 var(--mono);color:var(--muted)}
-.space{margin-top:12px}.spaced{margin-top:18px}
-.empty{display:grid;justify-items:center;align-content:center;min-height:160px;color:var(--muted);text-align:center;gap:8px}
-.empty svg{color:#756edb}.empty strong{color:#374661}
+.compact{font-size:12px;padding:4px 8px}
+input{flex:1;width:100%}
+textarea{display:block;width:100%;min-height:62px;resize:vertical;font-size:16px;padding:10px 12px;line-height:1.5;margin:12px 0 10px;background:#fbfcfe}
+.options{gap:8px;min-width:0}.options select{font-size:13px;padding:6px 8px;max-width:235px}
+.foot,.foot>.row{gap:13px}
+#followup{margin:0 0 10px;font-size:13px}
+#toggleFollowup{color:var(--muted);font-weight:450}
+#toggleFollowup[aria-expanded=true]{color:var(--blue)}
+#hint{font-size:12px;color:var(--muted);margin-top:8px}
+.note{background:#fff3db;color:#824409;padding:10px 13px;border-radius:8px;margin-top:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#f3f5fa;font-size:12px;font-weight:550;padding:3px 9px;border-radius:20px}
+.badge.ok{background:#e3f7ef}.badge.bad{background:#fff0f2}.badge.warn{background:#fff4df}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:17px 0;border:1px solid #e2eaf4;border-radius:9px;padding:10px 0;background:#f7f9fd}
+.metrics div{min-width:0}.metrics div+div{border-left:1px solid var(--line)}
+dd{font:600 23px/1.12 var(--mono);margin-top:4px}
+#fence.new{color:var(--blue)}#effects.ok{color:var(--teal)}
+.taskline{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:7px;flex-wrap:wrap}
+#worker,#elapsed{font-weight:600;font-variant-numeric:tabular-nums}
+#monitor{margin-top:10px;gap:7px;color:var(--muted);font-size:12px}
+#monitor summary{font-weight:500;font-size:12px;color:var(--muted)}
+#monitor pre{border:1px solid var(--line);background:white}
+#recovery{padding:10px 12px;margin:14px 0;background:#edf4ff;border-left:3px solid #4270de;color:#184695;border-radius:0 7px 7px 0}
+#recovery strong{display:block;line-height:1.5}
+#recovery p{font-size:13px;margin-top:4px;color:#315974}
+.space{margin-top:10px}
+.empty{display:grid;justify-items:center;align-content:center;min-height:174px;color:var(--muted);text-align:center;gap:9px}
+.empty svg{color:#4564bd}.empty strong{color:#374661}
 .empty p{font-size:13px;max-width:29em}
-.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
-.node{background:var(--wash);color:#39319e;padding:6px 10px;border-radius:6px;font:600 14px/1.5 var(--mono)}
-.rule{padding:9px 0;border-top:1px solid var(--line)}
-details{margin-top:12px}summary{font-weight:600;color:var(--blue);font-size:13px}
+#result .origin{background:var(--subtle);margin-top:12px;border-radius:7px;padding:9px 12px}
+.usage{font-size:13px;color:var(--muted);gap:12px;font-variant-numeric:tabular-nums}
+.usage strong{color:var(--blue);font-weight:600}
+.flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:14px 0 11px}
+.entity{padding:7px 12px;border-radius:6px;font:600 14px/1.45 var(--mono);border:1px solid #cedbf8;background:var(--wash);color:#2147aa;max-width:100%}
+.entity.endpoint{color:#fff;background:#244bbb;border-color:#244bbb}
+.connector{position:relative;flex:1 1 17px;min-width:13px;height:2px;background:#95acdc;margin:0 3px}
+.connector::after{position:absolute;content:"";width:6px;height:6px;right:1px;top:-3px;border:2px solid #95acdc;transform:rotate(45deg);border-left:none;border-bottom:none}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:start;padding:5px 0}
+.rule .hop{color:#537099;background:var(--subtle);padding:1px 6px;border-radius:4px;font:12px/1.55 var(--mono)}
+.rule code{font-size:14px;color:#213855}.rule b{color:#627ba4}
+.rule .eq{color:var(--blue);font-weight:600}
+.subhead{margin:13px 0 10px;padding-top:13px;border-top:1px solid var(--line)}
+.subhead .row{gap:8px}
+.counter{color:#466080;font-size:12px;font-weight:500}
+.sources{border:1px solid #dfe6f2;border-radius:8px;overflow:hidden}
+.source{padding:7px 12px 8px;min-width:0;background:#f8faff}
+.source+.source{border-top:1px solid #e0e8f4}
+.source summary{font:600 12px/1.5 var(--mono);color:#36589f}
+.source summary span{font-weight:500;color:#5471a6}
+.source code{display:block;color:#163158;white-space:pre-wrap;padding-top:2px;font-size:13px;tab-size:3}
+.source .tag{color:#007359}.source .type{color:#6143b8}
+details>summary{font-weight:550;color:var(--blue);font-size:13px}
+details>summary:hover{color:#173f9d}
 pre{white-space:pre-wrap;background:#f6f8fc;border-radius:7px;margin:6px 0;padding:9px;overflow-wrap:anywhere}
-.events{max-height:510px;overflow:auto;padding:2px 8px 1px 0;margin-top:12px}
-.event{position:relative;border-left:1px solid var(--line);padding:0 0 16px 16px;margin-left:5px}
-.event:last-child{border-left-color:transparent;padding-bottom:3px}
-.event::before{content:"";position:absolute;left:-5px;top:6px;background:#8995ad;height:9px;width:9px;border-radius:50%}
-.event:first-child::before{background:var(--blue);box-shadow:0 0 0 3px var(--wash)}
-.event .row{gap:5px}.event details{margin-top:2px}.event summary{font-weight:400;color:var(--muted);font:12px var(--mono)}
-.event time{font:12px var(--mono);color:var(--muted)}
-.event .muted{font-size:12px}.steps{margin-top:12px}
-.steps>div{padding:6px 0;border-bottom:1px solid var(--line)}
-footer{padding:20px 0 32px}
+.more{margin-top:8px}.more>summary{font-size:12px}
+.more .sources{margin-top:7px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));margin:12px 0 14px;gap:3px}
+.step{display:grid;text-align:center;gap:2px;font-size:12px;padding:7px 2px 6px;color:#285372;background:#eef5fa;border-top:2px solid #50bca5}
+.step:first-child{border-radius:6px 0 0 6px}.step:last-child{border-radius:0 6px 6px 0}
+.step.bad{background:#fff1f2;border-top-color:#d56872;color:var(--red)}
+.step time{font-size:11px;color:#4c677d}
+.tool{border-top:1px solid var(--line);padding:6px 0}
+.tool summary{display:grid;grid-template-columns:minmax(72px,auto) minmax(0,1fr) auto auto;gap:9px;align-items:center;list-style:none}
+.tool summary::-webkit-details-marker{display:none}
+.tool summary::after{content:"›";font-size:18px;line-height:1;color:#54709a}
+.tool[open] summary::after{transform:rotate(90deg)}
+.tool code{font-size:12px;line-height:1.6;color:#364d70;font-weight:400}
+.tool time{font-weight:400;font-size:12px;color:#536786}
+.tool h3{font:600 13px var(--mono)}
+#events{max-height:740px;overflow:auto;scrollbar-width:thin;margin:15px -4px 0;padding:3px 5px 3px 2px}
+.event{position:relative;border-left:1px solid #d3def0;padding:0 0 14px 18px;margin-left:6px}
+.event:last-child{border-color:transparent;padding-bottom:3px}
+.event::before{content:"";position:absolute;left:-5px;top:6px;background:#9bafca;height:9px;width:9px;border-radius:50%;box-shadow:0 0 0 3px white}
+.event.ok::before,.event.bad::before,.event.warn::before,.event.claim::before{background:currentColor}
+.event.claim{color:var(--blue)}
+.event.node{padding-bottom:11px}
+.event.node::before{width:6px;height:6px;left:-3.5px;top:7px}
+.event.node strong{color:var(--muted);font-weight:500}
+.event details>summary{list-style:none;color:inherit}
+.event details>summary::-webkit-details-marker{display:none}
+.event summary:hover strong{text-decoration:underline}
+.event .row{gap:6px}
+.event .kind{font:12px/1.5 var(--mono);color:var(--muted)}
+.event time{font-size:12px;color:var(--muted)}
+.event pre{font-size:12px;color:var(--ink)}
+.event .owner{font:500 11px system-ui,sans-serif;color:#335d9f;background:var(--wash);padding:1px 5px;border-radius:4px}
+#count{font-size:12px;color:var(--muted)}
+#timelineMode{display:flex;background:#edf1f8;padding:3px;border-radius:7px}
+#timelineMode button{font-size:12px;color:var(--muted);padding:4px 8px;background:transparent;border:0}
+#timelineMode [aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 3px #102a5020;border-radius:5px}
+#older{width:100%;margin-top:8px}
+footer{padding:16px 0 25px}
 [hidden]{display:none!important}
-@media(max-width:900px){.wrap{padding:0 16px}.layout{grid-template-columns:minmax(0,1fr)}.heading{margin:18px 0}.health{gap:12px}.bar{gap:8px}section{padding:16px}.options{gap:6px}}
-@media(max-width:480px){.health{font-size:12px}.foot{align-items:stretch}.foot .row{width:100%;justify-content:space-between}h1{font-size:22px}.options select{max-width:100%}.metrics{gap:4px}dt{font-size:11px}}
+@media(max-width:1160px){
+  .wrap{padding:0 20px}.layout{gap:14px;grid-template-columns:minmax(0,1.8fr) minmax(315px,1fr)}
+  .health{gap:13px}.brand{font-size:19px}section{padding:15px}
+  .entity{font-size:13px;padding:6px 8px}.foot,.foot>.row{gap:9px}
+  #shortcut{display:none}.steps{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:950px){
+  .wrap{padding:0 15px}.layout{grid-template-columns:minmax(0,1fr);margin-top:14px}
+  .bar{gap:10px;padding:11px 0}.health{order:3;justify-content:space-between;width:100%}
+  .steps{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+}
+@media(max-width:640px){
+  .wrap{padding:0 10px}h1{display:none}
+  #find{width:43%}.brand{font-size:18px;gap:6px}
+  section{padding:13px}.stack{gap:12px}
+  .options{display:grid;grid-template-columns:1fr 1fr;width:100%}.options select{max-width:100%;width:100%}
+  .foot>.row{width:100%;justify-content:space-between;gap:6px}
+  .foot .solid{width:100%}.foot .link{font-size:12px}
+  .health{font-size:11px;gap:8px}.layout{gap:12px}
+  .entity{font-size:11px;padding:5px 4px}.flow{gap:2px}
+  .connector{min-width:8px;flex-basis:8px;margin:0 1px}
+  .rule code{font-size:12px}.rule{column-gap:5px}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .usage{font-size:12px}.tool summary{grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px}
+  .source code{white-space:pre-wrap;font-size:12px}
+  footer,.event .kind{font-size:11px}#events{max-height:none}
+}
+@media(prefers-reduced-motion:no-preference){button,select{transition:background .15s,border-color .15s}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="row bar spread">
-  <div class="row"><strong class="row brand">
-    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5046cb"/><path d="M9 23V10H23M9 17H19" fill="none" stroke="white" stroke-width="2.6"/><circle cx="23" cy="10" r="3" fill="#a4ffeb"/><circle cx="19" cy="17" r="2.8" fill="white"/></svg>
-    FieldTrace</strong><span class="sub">多 Worker 实验</span></div>
-  <div class="row health" aria-label="服务连接"><span id="api">连接中</span><span id="broker">RabbitMQ</span><span id="workers">Worker</span></div>
+<header><div class="wrap"><div class="row spread bar">
+  <div class="row">
+    <strong class="row brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#3764e5"/>
+        <path d="M9 24V9H23M9 17H19" fill="none" stroke="white" stroke-width="2.7"/>
+        <circle cx="23" cy="9" r="3.2" fill="#64f6d1"/><circle cx="19" cy="17" r="2.8" fill="white"/>
+      </svg>FieldTrace
+    </strong>
+    <h1>源码关联工作台</h1>
+  </div>
+  <div class="row health" aria-label="服务连接">
+    <span id="api">连接中</span><span id="broker">RabbitMQ</span><span id="workers">Worker</span>
+    <span id="lab" class="warn" hidden>隔离演练</span>
+  </div>
+  <form id="find" class="row">
+    <input id="key" class="mono" placeholder="按任务 ID 查找" aria-label="任务 ID" required pattern="[a-z0-9][a-z0-9_\-]{0,79}" maxlength="80" autocomplete="off" spellcheck="false">
+    <button aria-label="查找任务" title="查看已提交的任务，不会重新执行">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    </button>
+  </form>
 </div></div></header>
 <main class="wrap">
-  <div class="heading row spread"><h1>查询与任务追踪</h1><small>本地环境　/　FieldTrace</small></div>
   <p id="alert" class="note" role="alert" hidden></p>
   <div class="layout">
     <div class="stack">
       <section>
         <form id="ask">
-          <div class="row spread"><h2><label for="question">查询源码</label></h2>
+          <div class="row spread">
+            <h2 class="row">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>
+              <label for="question">查询源码</label>
+            </h2>
             <div class="row options">
-              <select id="repo" aria-label="源码仓库"><option value="night">Nightingale</option><option value="coze">Coze Studio</option><option value="lake">Apache DevLake</option></select>
-              <select id="mode" aria-label="规划模式"><option value="mock">Mock · 规则规划</option><option value="qwen" disabled>Qwen · 本地推理</option></select>
+              <select id="repo" aria-label="源码仓库">
+                <option value="night">Nightingale</option><option value="coze">Coze Studio</option><option value="lake">Apache DevLake</option>
+              </select>
+              <select id="mode" aria-label="规划模式" aria-describedby="hint">
+                <option value="qwen" disabled>Qwen · 本地推理</option>
+                <option value="mock" selected>Mock · 规则规划</option>
+              </select>
             </div>
           </div>
-          <textarea id="question" required maxlength="1300" placeholder="描述要查找的字段或关联路径">从用户令牌通过用户和用户组成员，如何查到所属用户组？</textarea>
-          <input id="followup" placeholder="补充信息（可选），例如具体的实体名" aria-label="补充信息" maxlength="650">
+          <textarea id="question" rows="2" required maxlength="1300" placeholder="描述要查的字段，或给出关联的起点和终点">只知道用户的 UserToken，怎么查出他所属的 UserGroup？</textarea>
+          <input id="followup" hidden placeholder="补充具体的实体或业务约束" aria-label="补充信息" maxlength="650">
           <div class="row spread foot">
-            <div class="row"><span class="muted">示例</span><button type="button" class="link" data-example="0">多表关联</button><button type="button" class="link" data-example="1">字段查询</button><button type="button" class="link" data-example="2">同名消歧</button></div>
-            <div class="row"><small>Ctrl + Enter</small><button class="solid" id="submit">提交任务 →</button></div>
+            <div class="row">
+              <button type="button" class="link" id="toggleFollowup" aria-expanded="false" aria-controls="followup">＋ 补充条件</button>
+              <button type="button" class="link" data-example="0">多表关联</button>
+              <button type="button" class="link" data-example="1">字段查询</button>
+              <button type="button" class="link" data-example="2">同名消歧</button>
+            </div>
+            <div class="row">
+              <small id="shortcut">Ctrl + Enter</small>
+              <button class="solid row" id="submit" disabled>开始分析
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              </button>
+            </div>
           </div>
-          <div id="hint" class="muted space">Mock 使用规则生成计划，实际查询只读 MCP 并核对源码。</div>
+          <div id="hint" hidden></div>
         </form>
       </section>
       <section>
-        <div class="row spread"><h2>查询结果</h2><span id="answerState" class="muted"></span></div>
+        <div class="row spread">
+          <h2 class="row">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="7" height="7" rx="2"/><rect x="15" y="14" width="7" height="7" rx="2"/><path d="M9 6.5h6a3.5 3.5 0 0 1 3.5 3.5v4M15 17.5H9A3.5 3.5 0 0 1 5.5 14v-4"/></svg>
+            <span id="answerTitle">查询结果</span><span id="answerState" class="muted"></span>
+          </h2>
+          <div id="usage" class="row usage"></div>
+        </div>
         <div id="result">
           <div class="empty">
-            <svg width="108" height="36" viewBox="0 0 108 36" fill="none" aria-hidden="true"><path d="M17 18H91" stroke="#bbb8ef" stroke-width="2"/><g fill="#efefff" stroke="currentColor" stroke-width="1.7"><rect x="4" y="7" width="22" height="22" rx="6"/><rect x="43" y="7" width="22" height="22" rx="6"/><rect x="82" y="7" width="22" height="22" rx="6"/></g><path d="M10 15H20M10 20H16M49 15H59M49 20H55M88 15H98M88 20H94" stroke="currentColor" stroke-width="2"/></svg>
-            <strong>等待提交查询</strong><p>任务完成后，可在这里核对连接条件、源码行和执行节点。</p>
+            <svg width="128" height="38" viewBox="0 0 128 38" fill="none" aria-hidden="true">
+              <path d="M24 19h80" stroke="#a8c2ef" stroke-width="2"/>
+              <g fill="#edf3ff" stroke="currentColor" stroke-width="1.6"><rect x="5" y="6" width="26" height="26" rx="6"/><rect x="51" y="6" width="26" height="26" rx="6"/><rect x="97" y="6" width="26" height="26" rx="6"/></g>
+              <path d="M12 16h12m-12 6h8m38-6h12m-12 6h8m38-6h12m-12 6h8" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <strong>从字段或实体出发</strong>
+            <p>分析 Go 源码中的列映射与连接条件，逐行核对证据。<br>只读访问索引，不连接业务数据库。</p>
           </div>
         </div>
+      </section>
+      <section id="execution" hidden>
+        <div class="row spread">
+          <h2 class="row">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H16a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8.5"/></svg>
+            执行轨迹 <span class="counter" id="traceCount"></span>
+          </h2>
+          <span class="counter" id="callCount"></span>
+        </div>
+        <div id="steps" class="steps"></div>
+        <div id="calls"></div>
       </section>
     </div>
     <aside class="stack">
       <section>
-        <div class="row spread"><h2>任务状态</h2><span class="badge" id="status" role="status">未选择</span></div>
-        <form id="find" class="row space"><input id="key" class="mono" placeholder="输入已有任务 ID" aria-label="任务 ID" required pattern="[a-z0-9][a-z0-9_\-]{0,79}" maxlength="80"><button>查询</button></form>
-        <p id="monitor" class="muted space">可按任务 ID 查询其他 Worker 接管后的结果。</p>
+        <div class="row spread">
+          <h2 class="row">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l4-9 4 18 3-9h4"/></svg>
+            任务状态
+          </h2>
+          <span id="status" class="badge" role="status">等待提交</span>
+        </div>
         <dl class="metrics">
           <div><dt>租约代次</dt><dd id="fence">–</dd></div>
           <div><dt>检查点</dt><dd id="checks">–</dd></div>
           <div><dt>规划回执</dt><dd id="receipts">–</dd></div>
           <div><dt>结果写入</dt><dd id="effects">–</dd></div>
         </dl>
-        <div class="row spread"><span class="mono" id="worker">Worker　–</span><button class="compact bad" id="cancel" disabled>取消任务</button></div>
-        <p id="thread" class="thread"></p>
+        <div class="taskline">
+          <span id="worker" title="按本任务的领取顺序标记 Worker">等待分配</span>
+          <span id="elapsed">–</span>
+          <button class="compact bad" id="cancel" disabled hidden>取消任务</button>
+        </div>
+        <div class="row spread" id="monitor">
+          <span id="stream">提交后跟踪实时事件</span>
+          <details id="identity" hidden>
+            <summary>任务详情</summary>
+            <pre id="thread"></pre>
+            <button type="button" class="compact" id="copy">复制任务 ID</button>
+          </details>
+        </div>
       </section>
-      <section><div class="row spread"><h2>调度与恢复事件</h2><span class="muted" id="count">最新在前</span></div>
-        <div id="events" class="events"><p class="muted">提交后自动跟踪领取、规划回执和任务提交。</p></div>
+      <section>
+        <div class="row spread">
+          <h2>调度与恢复</h2>
+          <div id="timelineMode" hidden>
+            <button id="critical" aria-pressed="true">接管过程</button>
+            <button id="all" aria-pressed="false">全部</button>
+          </div>
+          <span id="count">最新在前</span>
+        </div>
+        <div id="recovery" hidden></div>
+        <div class="events" id="events"><p class="muted">这里会显示任务分发、Worker 领取、回执持久化和结果提交。</p></div>
+        <button id="older" class="compact" hidden>查看更早事件</button>
       </section>
     </aside>
   </div>
-  <footer class="muted">每次提交创建独立任务，有效期 120 秒。查询已有 ID 不会重新执行任务。</footer>
+  <footer class="muted">以源码快照核对连接条件，不执行 SQL。每次分析创建独立任务，120 秒超时。按任务 ID 查找可回看已保存的结果。</footer>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const examples={
   night:[$('question').value,'用户最后一次活跃的时间存在哪个字段？','字段 username 在哪张表？'],
-  coze:['从数据库草稿通过应用草稿，怎么查到所有者的用户信息？','文档预切片预览结果的文件地址保存在哪个字段？','字段 template_id 在哪张表？'],
-  lake:['从工单标签通过工单，如何关联到评论？','领域工单 Issue 的创建时间要查哪个字段？','字段 title 在哪张表？']
+  coze:['从数据库草稿如何查到所有者的用户信息？','文档预切片预览结果的文件地址保存在哪个字段？','字段 template_id 在哪张表？'],
+  lake:['从工单标签如何关联到评论？','领域工单 Issue 的创建时间要查哪个字段？','字段 title 在哪张表？']
 };
 const states={queued:'等待领取',running:'执行中',succeeded:'执行完成',cancelled:'已取消',failed:'失败',timed_out:'已超时'};
-const answerStates={answer:'已返回字段或路径',clarify:'需要补充信息',missing:'未找到',refused:'证据不足'};
-const labels={queued:'任务已入库',published:'消息已确认',claimed:'领取任务',duplicate:'忽略重复消息',graph_resume:'读取节点状态',model_start:'开始规划',model_return:'规划已返回',receipt_committed:'回执已提交',receipt_reused:'复用已提交回执',paused:'演练暂停',lease_expired:'租约过期',retry:'准备重试',succeeded:'结果已提交',cancelled:'已取消',timed_out:'已超时',failed:'执行失败'};
+const answerStates={answer:'已核验',clarify:'需要消歧',missing:'未找到',refused:'未采纳'};
+const labels={
+  queued:'任务已入库',published:'消息已确认',claimed:'领取任务',duplicate:'忽略重复消息',
+  graph_resume:'读取节点状态',model_start:'开始规划',model_return:'规划返回',
+  receipt_committed:'规划回执已提交',receipt_reused:'复用已提交的规划回执',paused:'演练暂停',
+  lease_expired:'租约过期',worker_takeover:'接管任务',retry:'准备重试',succeeded:'结果已提交',
+  cancelled:'已取消',timed_out:'已超时',failed:'执行失败',late_rejected:'迟到写入已拦截',
+  stale_settle_rejected:'拒绝过期写入',node_completed:'节点完成'
+};
 const nodes={intent:'意图识别',disambiguate:'实体消歧',retrieve:'混合召回',plan:'查询计划',tools:'只读工具',verify:'证据校验',gate:'补检判断',expand:'补充检索',answer:'生成结果'};
+const routes={hit:'缓存命中',merged:'合并推理',gate:'规则门控'};
+const busy=s=>s==='queued'||s==='running';
 const valid=id=>/^[a-z0-9][a-z0-9_-]{0,79}$/.test(id);
-const busy=t=>t==='queued'||t==='running';
 const title=(names,key)=>Object.hasOwn(names,key)?names[key]:key;
-const stringify=v=>typeof v==='string'?v:JSON.stringify(v,null,2);
+const pretty=value=>typeof value==='string'?value:JSON.stringify(value,null,2);
+const duration=ms=>ms>=1000?(ms/1000).toFixed(2)+' s':Number(ms.toFixed(2))+' ms';
+const short=id=>id&&id.length>12?id.slice(0,10)+'…':id;
+const endpoint=()=>'/tasks/'+encodeURIComponent(active);
 function add(parent,tag,text='',cls=''){
   const n=document.createElement(tag);
   n.className=cls;
@@ -157,178 +348,444 @@ function add(parent,tag,text='',cls=''){
   parent.append(n);
   return n;
 }
-function details(parent,label,content){
-  const item=add(parent,'details');
-  add(item,'summary',label);
-  if(content!==undefined)add(item,'pre',stringify(content));
-  return item;
-}
-function alertText(message){
-  $('alert').textContent=message;
-  $('alert').hidden=!message;
-}
+function mark(id,text,cls){$(id).textContent=text;$(id).className=cls}
+function alertText(text){$('alert').textContent=text;$('alert').hidden=!text}
 async function request(path,body){
   const opts={cache:'no-store',signal:AbortSignal.timeout(10000)};
   if(body!==undefined)Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const response=await fetch(path,opts);
   if(!response.ok){
-    const errors={400:'提交内容不符合要求',404:'找不到该任务',409:'任务 ID 或状态冲突，请查询已有任务',429:'任务队列已满，请稍后再试',503:'服务暂不可用'};
+    const errors={400:'请求未通过校验，请检查索引、模式与输入',404:'未找到该任务',409:'任务 ID 或状态冲突，请查询已有任务',429:'任务队列已满，请稍后再试',503:'服务暂不可用'};
     throw Object.assign(new Error(errors[response.status]||'服务请求失败（HTTP '+response.status+'）'),{code:response.status});
   }
   return body===undefined?response.json():null;
 }
-function mark(id,text,cls){$(id).textContent=text;$(id).className=cls}
+
+// Repository updates affect only new submissions. A result retains its own version.
+let modelEnabled=false,healthy=false,modeChosen=false,posting=false,repos=[];
+const endpoints=examples.night[0],ruleExample='从用户令牌 UserToken 通过用户 User、用户组成员 UserGroupMember 到用户组 UserGroup，如何连表？';
+function showMode(){
+  const question=$('question');
+  const sample=$('mode').value==='qwen'?endpoints:ruleExample;
+  if(!active&&$('repo').value==='night'&&question.value===examples.night[0])question.value=sample;
+  examples.night[0]=sample;
+  $('hint').hidden=$('mode').value==='qwen';
+  $('hint').textContent='Mock 只模拟规划，工具调用与源码核验仍实际执行。';
+}
+function repoChanged(){
+  const value=$('repo').value,templates=Object.hasOwn(examples,value)?examples[value]:null;
+  const input=$('question'),sample=Object.values(examples).flat().indexOf(input.value);
+  if(sample>=0||!input.value){
+    input.value=templates?.[Math.max(0,sample)%3]||'';
+    toggleFollowup(false);
+  }
+  for(const button of document.querySelectorAll('[data-example]'))button.hidden=!templates;
+  $('question').dispatchEvent(new Event('input'));
+}
+async function repositories(){
+  try{
+    const data=await request('/repositories');
+    if(data.repositories.length&&JSON.stringify(repos)!==JSON.stringify(data.repositories)){
+      const previous=$('repo').value;
+      repos=data.repositories;
+      $('repo').replaceChildren();
+      for(const row of repos){
+        const opt=add($('repo'),'option',row.name||row.id);
+        opt.value=row.id;opt.title=row.version||'';
+      }
+      const selected=task&&!firstListReady?task.repo:previous;
+      firstListReady=true;
+      if(repos.some(r=>r.id===selected))$('repo').value=selected;
+      else repoChanged();
+      for(const button of document.querySelectorAll('[data-example]'))button.hidden=!Object.hasOwn(examples,$('repo').value);
+      $('question').dispatchEvent(new Event('input'));
+    }
+  }catch{
+    // Retain the last successful list. The API revalidates every submitted repo.
+  }
+  setTimeout(repositories,15000);
+}
 async function health(){
   try{
-    const h=await request('/health'),w=h.workers||[];
+    const h=await request('/health'),w=h.ready_workers||h.workers||[];
     $('mode').querySelector('[value="qwen"]').disabled=!h.model;
-    if(h.lab) $('api').title='演练环境';
-    mark('api',h.ok?'API 就绪':'API 等待就绪',h.ok?'ok':'warn');
+    if(!h.model||(!modeChosen&&h.model!==modelEnabled))$('mode').value=h.model?'qwen':'mock';
+    modelEnabled=h.model;healthy=h.ok;
+    showMode();
+    $('lab').hidden=!h.lab;
+    mark('api',h.ok?'API 就绪':'API 未就绪',h.ok?'ok':'warn');
     mark('broker',h.broker?'RabbitMQ 已连接':'RabbitMQ 离线',h.broker?'ok':'warn');
     mark('workers',w.length+' 个 Worker',w.length?'ok':'warn');
-    $('workers').title=w.join(' / ');
+    $('workers').title='已订阅任务队列的 Worker 数量';
   }catch{
-    mark('api','API 不可达','bad');mark('broker','RabbitMQ 未知','muted');mark('workers','Worker 未知','muted');
-    $('workers').title='';
+    healthy=false;
+    mark('api','API 不可达','bad');mark('broker','RabbitMQ 未知','warn');mark('workers','Worker 未知','warn');
   }
+  $('submit').disabled=posting||!healthy;
   setTimeout(health,4000);
 }
-function renderEvents(entries){
-  const el=$('events'),open=new Set([...el.querySelectorAll('details[open]')].map(e=>e.dataset.id));
-  el.replaceChildren();
-  $('count').textContent=entries.length+' 条 · 最新在前';
-  for(const e of [...entries].sort((a,b)=>b.id-a.id)){
-    const item=add(el,'div','','event'),top=add(item,'div','','row spread');
-    add(top,'strong',title(labels,e.kind),['failed','lease_expired','timed_out'].includes(e.kind)?'bad':'');
-    const at=new Date(e.at);
-    add(top,'time',Number.isNaN(at.valueOf())?'':at.toLocaleTimeString('zh-CN',{hour12:false})+'.'+String(at.getMilliseconds()).padStart(3,'0'));
-    add(item,'div',[e.worker_id,e.fence?'代次 '+e.fence:'',e.detail?.phase,e.detail?.node].filter(Boolean).join(' · '),'muted');
-    if(e.detail && Object.keys(e.detail).length){
-      const d=details(item,e.kind,e.detail);
-      d.dataset.id=String(e.id);d.open=open.has(d.dataset.id);
-    }
+function toggleFollowup(on){
+  $('followup').hidden=!on;
+  $('toggleFollowup').textContent=on?'− 移除条件':'＋ 补充条件';
+  $('toggleFollowup').setAttribute('aria-expanded',String(on));
+  if(on)$('followup').focus();else $('followup').value='';
+}
+$('toggleFollowup').onclick=()=>toggleFollowup($('followup').hidden);
+$('repo').onchange=repoChanged;
+$('mode').onchange=()=>{modeChosen=true;showMode()};
+for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>{
+  $('question').value=examples[$('repo').value][b.dataset.example];
+  toggleFollowup(false);$('question').dispatchEvent(new Event('input'));$('question').focus();
+};
+
+// Go snippets are untrusted. Keep the original bytes in text nodes even when highlighted.
+function sourceLine(parent,site){
+  const line=add(parent,'div','','source');
+  const meta=add(line,'details'),summary=add(meta,'summary',site.File);
+  add(summary,'span',':'+site.Line);
+  add(meta,'pre','SHA-256  '+site.SHA256);
+  const code=add(line,'code');
+  for(const part of site.Text.split(/(\u0060[^\u0060]*\u0060|"[^"]*"|\b(?:string|bool|int(?:32|64)?|uint(?:32|64)?|float(?:32|64)|nil|if|err|var|func)\b)/g)){
+    if(!part)continue;
+    add(code,'span',part,/^["\u0060]/.test(part)?'tag':/^\w+$/.test(part)?'type':'');
   }
 }
-function renderResult(r){
-  const result=$('result');result.replaceChildren();
-  $('answerState').textContent=title(answerStates,r.status);
-  add(result,'p',r.question,'space');
-  const info=[r.repo,r.mode,r.tokens+' Token',r.reuse?'回执复用 '+r.reuse+' 次':'',r.reason];
-  add(result,'p',info.filter(Boolean).join(' · '),'muted');
-  const answer=r.answer||{};
-  if(answer.tables?.length){
+function evidence(parent,sites){
+  if(!sites.length)return;
+  const heading=add(parent,'div','','row spread subhead');
+  const left=add(heading,'div','','row');
+  add(left,'h3','源码证据');
+  add(left,'span',sites.length+' 处','counter');
+  add(heading,'span','展开文件坐标查看行摘要','muted');
+  const list=add(parent,'div','','sources');
+  sites.slice(0,3).forEach(site=>sourceLine(list,site));
+  if(sites.length>3){
+    const more=add(parent,'details','','more');
+    add(more,'summary','其余 '+(sites.length-3)+' 处证据');
+    const rest=add(more,'div','','sources');
+    sites.slice(3).forEach(site=>sourceLine(rest,site));
+  }
+}
+function renderExecution(r){
+  const steps=r.trace||[],tools=(r.calls||[]).filter(c=>c.tool!=='model');
+  $('execution').hidden=!steps.length&&!tools.length;
+  $('traceCount').textContent=steps.length+' 个节点步骤';
+  $('callCount').textContent='MCP 只读调用 · '+tools.length+' 次';
+  $('steps').replaceChildren();$('calls').replaceChildren();
+  for(const step of steps){
+    const cell=add($('steps'),'div','','step'+(step.detail?.error?' bad':''));
+    add(cell,'span',title(nodes,step.node));
+    add(cell,'time',duration(step.ms));
+    cell.title=step.step+' · '+step.node;
+  }
+  for(const call of tools){
+    const d=add($('calls'),'details','','tool'),top=add(d,'summary');
+    const a=call.args||{};
+    const params=Array.isArray(a.sites)?'sites=['+a.sites.length+' 处源码坐标]':
+      ['entity','target','via','reverse','direct','query'].filter(k=>Object.hasOwn(a,k)).map(k=>k+'='+a[k]).join('  ');
+    add(top,'h3',call.tool,call.ok?'':'bad');
+    add(top,'code',params||'查看参数');
+    add(top,'time',duration(call.ms));
+    add(d,'pre',pretty({call_id:call.id,attempt:call.attempt,ok:call.ok,args:a,status:call.result}));
+  }
+}
+function renderUsage(r,events){
+  const usage=$('usage');usage.replaceChildren();
+  if(r.mode==='mock'){
+    add(usage,'strong','Mock · 规则规划');return;
+  }
+  const returns=events.filter(e=>e.kind==='model_return'&&e.detail?.mode!=='mock');
+  const dispatches=new Set((r.calls||[]).filter(c=>c.tool==='model').map(c=>c.dispatch?.route));
+  const ms=returns.reduce((n,e)=>n+(e.detail?.ms||0),0);
+  const tokens=returns.reduce((n,e)=>n+(e.detail?.tokens||0),0);
+  if(returns.length){
+    add(usage,'strong','Qwen · '+returns.length+' 次推理');
+    add(usage,'span',tokens.toLocaleString('en-US')+' Token');
+    add(usage,'span','推理 '+duration(ms));
+    usage.title='按已记录的模型返回事件汇总，包含重复调用';
+  }else if(r.tokens>0){
+    add(usage,'strong','Qwen');add(usage,'span','规划 '+r.tokens+' Token');
+  }else if(!dispatches.size)add(usage,'span','未调用模型');
+  for(const key of Object.keys(routes))if(dispatches.has(key))add(usage,'span',routes[key]);
+  if(r.reuse)add(usage,'span','复用回执 × '+r.reuse);
+}
+function renderResult(r,events){
+  const result=$('result'),answer=r.answer||{};
+  result.replaceChildren();
+  const path=answer.tables?.length;
+  $('answerTitle').textContent=path?'关联路径 · '+answer.hops.length+' 跳':answer.field?'字段定位':'查询结果';
+  mark('answerState',title(answerStates,r.status),r.status==='answer'?'badge ok':'badge warn');
+  renderUsage(r,events);
+  const origin=add(result,'p','','origin');
+  function identify(){
+    origin.hidden=$('question').value.trim()===r.question&&$('repo').value===r.repo&&!r.followup;
+    origin.textContent=[r.repo,r.question,r.followup].filter(Boolean).join(' · ');
+  }
+  $('question').oninput=identify;
+  identify();
+  if(path){
     const line=add(result,'div','','flow');
-    answer.tables.forEach((v,i)=>{if(i)add(line,'span','→','muted');add(line,'span',v,'node')});
-    for(const hop of answer.hops||[]){
-      const row=add(result,'div','','rule');
-      for(const pair of hop.pairs||[])add(row,'div',pair.join(' = '),'mono');
-      if(hop.guard)add(row,'div',stringify(hop.guard),'muted');
-    }
-  }else if(answer.field)add(result,'div',answer.field,'node spaced');
+    answer.tables.forEach((v,i)=>{
+      if(i)add(line,'span','','connector').setAttribute('aria-label','关联到');
+      add(line,'span',v,'entity'+(i===0||i===path-1?' endpoint':''));
+    });
+    answer.hops.forEach((hop,i)=>{
+      const rule=add(result,'div','','rule');
+      add(rule,'span',String(i+1).padStart(2,'0'),'hop');
+      const group=add(rule,'div');
+      for(const [a,b] of hop.pairs){
+        const cell=add(add(group,'div'),'code',a);
+        add(cell,'b',' = ','eq');add(cell,'span',b);
+      }
+      if(hop.guard)add(group,'pre',pretty(hop.guard));
+    });
+  }else if(answer.field)add(result,'div',answer.field,'entity space');
   else if(r.status==='clarify'){
-    add(result,'p','请补充实体名或选择候选，再提交新任务。','spaced');
+    add(result,'p','选择具体实体或补充查询条件，再次分析。','space');
     const options=add(result,'div','','row space');
     for(const option of r.options||[]){
-      if(typeof option!=='string'){add(options,'pre',stringify(option));continue}
-      const button=add(options,'button',option,'compact');
+      if(typeof option!=='string'){add(options,'pre',pretty(option));continue}
+      const button=add(options,'button',option);
       button.onclick=()=>{
-        $('repo').value=r.repo;$('question').value=r.question;$('followup').value=option;$('followup').focus();
+        $('repo').value=task.repo;$('question').value=r.question;
+        $('followup').value=option;toggleFollowup(true);
       };
     }
-  }else add(result,'p','当前未返回可核验的字段或路径，请核对业务描述与实体名称。','space');
-  if(r.evidence?.length){
-    const source=details(result,'查看源码证据 · '+r.evidence.length+' 处');
-    for(const site of r.evidence){
-      add(source,'div',site.File+' · 第 '+site.Line+' 行','space mono');
-      add(source,'pre',site.Text);
-    }
+  }else{
+    add(result,'p','没有足够证据返回字段或路径，请核对业务描述与实体名称。','space');
+    if(r.reason)add(result,'code',r.reason,'muted');
   }
-  if(r.trace?.length){
-    const flow=details(result,'节点执行轨迹 · '+r.trace.length+' 步');
-    const list=add(flow,'div','','steps');
-    for(const step of r.trace){
-      const item=add(list,'div','','row spread');
-      add(item,'span',step.step+'　'+title(nodes,step.node));
-      add(item,'code',step.ms+' ms');
-    }
-  }
-  if(r.graph_resume?.checkpoint_id)details(result,'接管时的检查点',r.graph_resume);
+  evidence(result,r.evidence||[]);
+  renderExecution(r);
 }
-let active='',version=0,timer,posting=false;
+
+// Event IDs belong to the server. Always reconcile the snapshot, live stream and history by ID.
+let active='',task=null,ticket=0,stream,timer,latest=0,hasOlder=false,showAll=false,loadingOlder=false;
+const journal=new Map();
+const historyRows=()=>[...journal.values()].sort((a,b)=>a.id-b.id);
+const critical=new Set(['claimed','paused','lease_expired','worker_takeover','receipt_committed','receipt_reused','succeeded','failed','timed_out','cancelled','late_rejected','stale_settle_rejected']);
+function appendEvent(event){
+  if(event.task_id!==active||!Number.isSafeInteger(event.id)||journal.has(event.id))return false;
+  journal.set(event.id,event);
+  latest=Math.max(latest,event.id);
+  return true;
+}
+function workerLabels(events){
+  const aliases=new Map();
+  function put(id){if(id&&!aliases.has(id))aliases.set(id,'Worker '+String.fromCharCode(65+aliases.size))}
+  for(const e of events){
+    if(e.kind==='worker_takeover')put(e.detail?.previous_worker);
+    if(e.kind==='claimed'||e.kind==='worker_takeover')put(e.worker_id);
+  }
+  if(task?.worker_id)put(task.worker_id);
+  return id=>aliases.get(id)||'Worker';
+}
+function renderEvents(){
+  const entries=historyRows(),alias=workerLabels(entries);
+  const takeover=entries.findLast(e=>e.kind==='worker_takeover');
+  const resumed=entries.findLast(e=>e.kind==='receipt_reused');
+  const recovery=$('recovery');recovery.hidden=!takeover;recovery.replaceChildren();
+  if(takeover){
+    const before=takeover.detail?.previous_worker;
+    add(recovery,'strong',alias(before)+' → '+alias(takeover.worker_id)+' · 任务已接管');
+    const expired=entries.some(e=>e.kind==='lease_expired'&&e.worker_id===before&&e.fence===takeover.detail.previous_fence);
+    const facts=[expired?'原租约已过期':'租约代次 '+takeover.fence];
+    if(resumed&&resumed.fence===takeover.fence)facts.push('复用规划回执');
+    if(task?.effect_count===1)facts.push('最终写入 1 次');
+    add(recovery,'p',facts.join('，')+'。');
+  }
+  const filtered=takeover&&!showAll;
+  $('timelineMode').hidden=!takeover;
+  $('critical').setAttribute('aria-pressed',String(!showAll));
+  $('all').setAttribute('aria-pressed',String(showAll));
+  $('count').hidden=!!takeover;
+  $('count').textContent=entries.length+' 条 · 最新在前';
+  $('all').textContent='全部 '+entries.length;
+  $('older').hidden=!hasOlder;
+  const owner=task?.worker_id;
+  $('worker').textContent=owner?alias(owner)+(task.status==='succeeded'?' · 完成提交':''):'等待分配';
+  const el=$('events'),open=new Set([...el.querySelectorAll('details[open]')].map(e=>e.dataset.id));
+  el.replaceChildren();
+  for(const e of entries.reverse()){
+    if(filtered&&(!critical.has(e.kind)||(e.kind==='claimed'&&entries.some(t=>t.kind==='worker_takeover'&&t.fence===e.fence))))continue;
+    const detail=e.detail||{};
+    let name=title(labels,e.kind),tone='';
+    if(['lease_expired','paused','retry'].includes(e.kind))tone='warn';
+    if(['failed','cancelled','timed_out'].includes(e.kind))tone='bad';
+    if(['receipt_reused','receipt_committed','succeeded'].includes(e.kind))tone='ok';
+    if(['worker_takeover','claimed','model_return'].includes(e.kind))tone='claim';
+    if(e.kind==='node_completed'){
+      name=title(nodes,detail.node)||name;tone=detail.success===false?'bad':'node';
+    }
+    if(e.kind==='graph_resume'&&detail.checkpoint_id)name='从检查点恢复';
+    const item=add(el,'div','','event '+tone),d=add(item,'details');
+    d.dataset.id=String(e.id);d.open=open.has(d.dataset.id);
+    const summary=add(d,'summary'),top=add(summary,'span','','row spread');
+    const heading=add(top,'span','','row');
+    add(heading,'strong',name);
+    if(tone==='node'&&Number.isFinite(detail.ms))add(heading,'time',duration(detail.ms));
+    const at=new Date(e.at);
+    const stamp=Number.isNaN(at.valueOf())?'':at.toLocaleTimeString('zh-CN',{hour12:false})+'.'+String(at.getMilliseconds()).padStart(3,'0');
+    add(top,'time',stamp);
+    if(tone!=='node'){
+      const sub=add(summary,'span','','row');
+      if(e.worker_id&&e.kind!=='duplicate')add(sub,'span',alias(e.worker_id)+(e.fence?' · F'+e.fence:''),'owner');
+      add(sub,'span',e.kind,'kind');
+      if(Number.isFinite(detail.ms))add(sub,'span',duration(detail.ms),'kind');
+      if(detail.tokens)add(sub,'span',detail.tokens+' Token','kind');
+    }
+    add(d,'pre',pretty({id:e.id,kind:e.kind,worker:e.worker_id,fence:e.fence,at:e.at,detail}));
+  }
+}
+$('critical').onclick=()=>{showAll=false;renderEvents()};
+$('all').onclick=()=>{showAll=true;renderEvents()};
+$('older').onclick=async()=>{
+  const turn=ticket,first=historyRows()[0];
+  if(!first||loadingOlder)return;
+  loadingOlder=true;$('older').disabled=true;
+  try{
+    const page=await request(endpoint()+'/events?before='+first.id+'&limit=50');
+    if(turn!==ticket)return;
+    page.events.forEach(appendEvent);hasOlder=page.has_more;
+    showAll=true;renderEvents();
+    if(task?.result)renderUsage(task.result,historyRows());
+  }catch{
+    if(turn===ticket)alertText('无法读取更早的事件，请稍后重试。');
+  }finally{
+    if(turn===ticket){loadingOlder=false;$('older').disabled=false}
+  }
+};
+function resetView(){
+  task=null;journal.clear();latest=0;hasOlder=false;showAll=false;loadingOlder=false;
+  $('question').oninput=null;
+  $('older').disabled=false;$('identity').open=false;
+  for(const id of ['worker','elapsed','fence','checks','receipts','effects'])mark(id,'–','');
+  for(const id of ['thread','events','count','answerState','usage','result','stream'])$(id).replaceChildren();
+  for(const id of ['cancel','identity','older','recovery','execution','timelineMode'])$(id).hidden=true;
+  $('answerTitle').textContent='查询结果';$('copy').textContent='复制任务 ID';
+}
 function showTask(t){
-  const state=t.status;
-  mark('status',title(states,state),'badge '+(busy(state)?'warn':state==='succeeded'?'ok':'bad'));
-  $('monitor').textContent='任务 '+t.task_id+(busy(state)?' · 自动刷新中':'');
-  $('worker').textContent='Worker　'+(t.worker_id||'–');
-  $('thread').textContent='thread_id　'+t.thread_id;
-  $('cancel').disabled=!busy(state);
+  const first=task===null;
+  if(first){
+    hasOlder=!!t.events_truncated;
+    if(t.question){$('question').value=t.question;$('followup').value='';toggleFollowup(false)}
+    if([...$('repo').options].some(o=>o.value===t.repo))$('repo').value=t.repo;
+    for(const button of document.querySelectorAll('[data-example]'))button.hidden=!Object.hasOwn(examples,t.repo);
+  }
+  // A prolonged disconnect can leave an entire unseen page between two snapshots.
+  // Start a fresh contiguous suffix in that case and expose the gap via "查看更早事件".
+  if(!first&&t.events_truncated&&t.events[0]?.id>latest){
+    journal.clear();hasOlder=true;
+  }
+  task=t;
+  (t.events||[]).forEach(appendEvent);
+  mark('status',title(states,t.status),'badge '+(busy(t.status)?'warn':t.status==='succeeded'?'ok':'bad'));
+  $('identity').hidden=false;
+  $('thread').textContent=Object.entries({task_id:t.task_id,thread_id:t.thread_id,trace_id:t.trace_id,worker_id:t.worker_id,
+    repository:t.repo,index_version:t.index_version,mode:t.mode,started:t.created_at,ended:t.ended_at,
+    checkpoint:t.result?.graph_resume?.checkpoint_id}).filter(([,v])=>v).map(([k,v])=>k+'  '+v).join('\n');
+  $('cancel').hidden=$('cancel').disabled=!busy(t.status);
   for(const [id,field] of Object.entries({fence:'fence',checks:'checkpoint_count',receipts:'receipt_count',effects:'effect_count'})){
     $(id).textContent=t[field]??'–';
   }
-  renderEvents(t.events||[]);
-  if(t.result)renderResult(t.result);
-  else $('result').textContent=busy(state)?'任务处理中，可在调度事件中查看进度。':'任务未生成查询结果。';
+  $('fence').classList.toggle('new',t.fence>1);
+  $('effects').classList.toggle('ok',t.effect_count===1);
+  const ms=new Date(t.ended_at)-new Date(t.created_at);
+  $('elapsed').textContent=t.ended_at&&ms>=0?'总耗时 '+duration(ms):'';
+  renderEvents();
+  if(t.result)renderResult(t.result,historyRows());
+  else $('result').textContent=busy(t.status)?'正在处理，可在调度事件中跟踪进度。':'任务未生成查询结果。';
+  if(!busy(t.status))$('stream').textContent=t.repo+(t.index_version?' · 索引 '+short(t.index_version):'')+' · 事件已归档';
 }
-function selectTask(id){
-  active=id;version++;clearTimeout(timer);
-  $('key').value=id;history.replaceState(null,'','?task_id='+encodeURIComponent(id));
-  for(const field of ['worker','fence','checks','receipts','effects'])$(field).textContent='–';
-  for(const field of ['thread','events','count','answerState','result'])$(field).textContent='';
-  $('monitor').textContent='任务 '+id;
-  $('cancel').disabled=true;alertText('');
-  mark('status','正在查询','badge');
-  refresh(version);
+function disconnect(){
+  clearTimeout(timer);
+  stream?.close();stream=null;
 }
-async function refresh(ticket){
+function subscribe(turn){
+  if(stream||!window.EventSource)return;
+  const source=new EventSource(endpoint()+'/stream?after='+latest);
+  stream=source;
+  const current=()=>turn===ticket&&source===stream;
+  source.onopen=()=>{if(current())$('stream').textContent='SSE · 实时跟踪'};
+  source.onmessage=message=>{
+    if(!current())return;
+    try{if(appendEvent(JSON.parse(message.data)))renderEvents()}
+    catch{$('stream').textContent='事件解析失败，正在读取任务快照'}
+  };
+  source.addEventListener('done',()=>{
+    if(!current())return;
+    disconnect();refresh(turn);
+  });
+  // Native reconnect sends Last-Event-ID. A slow snapshot refresh remains as a fallback.
+  source.onerror=()=>{
+    if(!current())return;
+    $('stream').textContent='事件流中断，正在续传';
+    if(source.readyState===EventSource.CLOSED){source.close();stream=null}
+  };
+}
+let requestSerial=0;
+async function refresh(turn){
+  const serial=++requestSerial;
   try{
-    const t=await request('/tasks/'+encodeURIComponent(active));
-    if(ticket!==version)return;
+    const t=await request(endpoint());
+    if(turn!==ticket||serial!==requestSerial)return;
     if(t.task_id!==active)throw new Error('响应任务 ID 不匹配');
     showTask(t);alertText('');
-    if(busy(t.status))timer=setTimeout(()=>refresh(ticket),750);
+    if(busy(t.status)){
+      subscribe(turn);
+      if(!stream)$('stream').textContent='通过任务快照跟踪';
+      timer=setTimeout(()=>refresh(turn),stream?2500:1100);
+    }else disconnect();
   }catch(e){
-    if(ticket!==version)return;
-    $('cancel').disabled=true;
-    mark('status','查询失败','badge bad');
-    if(e.code===404||e.code===400)alertText(e.message);
-    else{alertText('读取任务暂时失败，正在重试。');timer=setTimeout(()=>refresh(ticket),2400)}
+    if(turn!==ticket||serial!==requestSerial)return;
+    if(e.code===404||e.code===400){
+      disconnect();mark('status','查询失败','badge bad');alertText(e.message);return;
+    }
+    alertText('读取任务暂时失败，正在重试。');
+    timer=setTimeout(()=>refresh(turn),2400);
   }
+}
+function selectTask(id){
+  disconnect();resetView();alertText('');active=id;ticket++;
+  $('key').value='';$('monitor').dataset.id=id;
+  history.replaceState(null,'','?task_id='+encodeURIComponent(id));
+  mark('status','正在查询','badge');refresh(ticket);
 }
 $('ask').onsubmit=async e=>{
   e.preventDefault();
   const question=$('question').value.trim();
-  if(posting||!question){if(!question)alertText('请先输入问题。');return}
-  const id='ui-'+crypto.randomUUID(),ticket=++version;
-  clearTimeout(timer);posting=true;$('submit').disabled=true;$('cancel').disabled=true;
-  alertText('');
+  if(posting||!question||!healthy){if(!question)alertText('请先输入问题。');return}
+  const id='ui-'+crypto.randomUUID(),turn=++ticket;
+  const body={task_id:id,repo:$('repo').value,question,followup:$('followup').value.trim(),mode:$('mode').value,timeout_ms:120000};
+  disconnect();resetView();active='';posting=true;$('submit').disabled=true;
+  history.replaceState(null,'',location.pathname);
+  alertText('');mark('status','正在提交','badge');
   try{
-    await request('/tasks',{task_id:id,repo:$('repo').value,question,followup:$('followup').value.trim(),mode:$('mode').value,timeout_ms:120000});
-    if(ticket===version)selectTask(id);
+    await request('/tasks',body);
+    if(turn===ticket)selectTask(id);
   }catch(err){
-    if(ticket!==version)return;
+    if(turn!==ticket)return;
     $('key').value=id;
-    if(!err.code||err.code>=500)alertText('未确认提交结果，请先使用任务 ID 查询，避免重复提交。');
+    if(!err.code||err.code>=500)alertText('未确认提交结果，请先按任务 ID 查找，避免重复提交。');
     else alertText(err.message);
     mark('status','未确认','badge warn');
-  }finally{posting=false;$('submit').disabled=false}
+  }finally{posting=false;$('submit').disabled=!healthy}
 };
 $('find').onsubmit=e=>{e.preventDefault();const id=$('key').value.trim();if(valid(id))selectTask(id)};
 $('cancel').onclick=async()=>{
-  const ticket=++version;clearTimeout(timer);$('cancel').disabled=true;
-  try{await request('/tasks/'+encodeURIComponent(active)+'/cancel',{})}
-  catch{if(ticket===version)alertText('未确认取消结果，正在核对最新状态。')}
-  if(ticket===version)refresh(ticket);
+  const turn=++ticket;disconnect();$('cancel').disabled=true;
+  try{await request(endpoint()+'/cancel',{})}
+  catch{if(turn===ticket)alertText('未确认取消结果，正在核对最新状态。')}
+  if(turn===ticket)refresh(turn);
+};
+$('copy').onclick=async()=>{
+  const turn=ticket;
+  try{await navigator.clipboard.writeText(active);if(turn===ticket)$('copy').textContent='已复制'}
+  catch{if(turn===ticket){$('key').value=active;$('key').select()}}
 };
 $('ask').onkeydown=e=>{if(e.key==='Enter'&&e.ctrlKey&&!e.isComposing){e.preventDefault();$('ask').requestSubmit()}};
-$('mode').onchange=()=>{$('hint').textContent=$('mode').value==='qwen'?'需要启动本机 Qwen 服务。已提交的模型调用可能因中断而重跑。':'Mock 使用规则生成计划，实际查询只读 MCP 并核对源码。'};
-for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>{
-  $('question').value=examples[$('repo').value][b.dataset.example];$('followup').value='';$('question').focus();
-};
-$('repo').onchange=()=>{
-  const q=$('question'),sample=Object.values(examples).flat().indexOf(q.value);
-  if(sample>=0){q.value=examples[$('repo').value][sample%3];$('followup').value=''}
-};
-health();
+let firstListReady=false;
+health();repositories();
 const initial=new URLSearchParams(location.search).get('task_id');
 if(initial&&valid(initial))selectTask(initial);
 </script>

@@ -1,1 +1,0 @@
-"""FieldTrace ranked paths."""

@@ -1,1 +1,0 @@
-"""FieldTrace candidate retrieval."""

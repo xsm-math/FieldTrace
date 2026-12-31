@@ -135,7 +135,7 @@ def restore(graph, slug, pin, raw):
 
 
 if __name__=="__main__":
-    from blind12.sources import PINS,archive
+    from retrieval.sources.sources import PINS,archive
     manifest=json.loads((GRAPH/"manifest.json").read_bytes())
     for slug,pin in PINS.items():
         obj,sites=restore(GRAPH,slug,pin,archive(slug).read_bytes())

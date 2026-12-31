@@ -37,6 +37,7 @@ COPY --from=projection --chown=10001:10001 /project/reports/flow14/ reports/flow
 COPY --chown=10001:10001 LICENSE NOTICE NOTICE.md DATA.json DATA_PROVENANCE.md ./
 COPY --chown=10001:10001 third_party/ third_party/
 USER 10001:10001
-RUN python -B -c "import cloud38.graph,agent16.mcpserver;from agent16.prepared import prepared;from agent16.tools import _lines;from agent16.engine import tokenizer;tokenizer();[(_lines(k),prepared(k)) for k in ('night','coze','lake')]"
+RUN python -B -c "import durable.entry,agent16.mcpserver;from agent16.prepared import prepared;from agent16.tools import _lines;from agent16.engine import tokenizer;tokenizer();[(_lines(k),prepared(k)) for k in ('night','coze','lake')]"
+RUN python -B -m unittest discover -v -s tests
 COPY --from=go /ft38 /usr/local/bin/ft38
 CMD ["ft38","worker"]

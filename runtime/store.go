@@ -28,6 +28,7 @@ type input struct {
 	Fault    string `json:"fault"`
 }
 type job struct {
+	IndexVersion string `json:"index_version"`
 	input
 	Thread   string `json:"thread_id"`
 	Worker   string `json:"worker_id"`
@@ -70,97 +71,83 @@ func lockTask(ctx context.Context, tx pgx.Tx, id string) error {
 	return err
 }
 
-// One short admission critical section bounds the sum of active tasks even with two APIs.
-// Idempotency is tested before capacity. The original deadline is never extended.
+// One statement, one snapshot. A stable per-ID starting slot spreads concurrent
+// submissions over the capacity ring. Concurrent winners can collide on the
+// primary key or on ft_active_slot; either conflict requires a fresh snapshot,
+// never an unconditional 429. Both dependent writes roll back with the INSERT.
+// Existing identities bypass capacity checks, even after the task has finished.
+const admitSQL = `WITH previous AS MATERIALIZED (
+ SELECT input=$2::jsonb AS same FROM ft_tasks WHERE task_id=$1
+), pin AS MATERIALIZED (
+ SELECT version FROM ft_repositories WHERE repo=coalesce(nullif($2::jsonb->>'repo',''),'night')
+), busy AS MATERIALIZED (
+ SELECT admission_slot FROM ft_tasks WHERE status IN ('queued','running')
+), candidate AS MATERIALIZED (
+ SELECT slot FROM (
+   SELECT 1 + ((abs(hashtext($1)::bigint)+n) % $6::int)::int AS slot
+   FROM generate_series(0,$6::int-1) AS attempts(n)
+ ) ring
+ WHERE NOT EXISTS (SELECT FROM previous)
+   AND NOT EXISTS (SELECT FROM busy WHERE admission_slot=ring.slot)
+   AND NOT EXISTS (SELECT FROM busy WHERE admission_slot IS NULL OR admission_slot>$6)
+ LIMIT 1
+), admitted AS (
+ INSERT INTO ft_tasks(task_id,input,thread_id,status,deadline,traceparent,admission_slot,index_version)
+ SELECT $1,$2,$3,'queued',clock_timestamp()+$4::bigint*interval '1 millisecond',$5,slot,version
+ FROM candidate CROSS JOIN pin ON CONFLICT DO NOTHING RETURNING task_id
+), dispatch AS (
+ INSERT INTO ft_outbox(task_id) SELECT task_id FROM admitted
+), audit AS (
+ INSERT INTO ft_events(task_id,kind) SELECT task_id,'queued' FROM admitted
+)
+SELECT CASE WHEN EXISTS(SELECT FROM admitted) THEN 'created'
+            WHEN EXISTS(SELECT FROM previous WHERE same) THEN 'repeat'
+            WHEN EXISTS(SELECT FROM previous) THEN 'conflict'
+            WHEN NOT EXISTS(SELECT FROM pin) THEN 'unknown'
+            WHEN EXISTS(SELECT FROM candidate) THEN 'retry'
+            ELSE 'full' END`
+
 func (s *store) submit(ctx context.Context, in input) (bool, error) {
 	if !allowFault(in.Fault) {
 		return false, errDisabled
 	}
-	created := false
-	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(35839211)"); err != nil {
-			return err
+	started := time.Now()
+	defer func() { observeAdmissionWait(time.Since(started)) }()
+	for {
+		var state string
+		if err := s.QueryRow(ctx, admitSQL, in.ID, in, "ft35:"+in.Mode+":"+in.ID,
+			in.Timeout, header(ctx), s.capacity).Scan(&state); err != nil {
+			return false, err
 		}
-		var same bool
-		err := tx.QueryRow(ctx, "SELECT input=$2::jsonb FROM ft_tasks WHERE task_id=$1", in.ID, in).Scan(&same)
-		if err == nil {
-			if !same {
-				return errConflict
-			}
-			return nil
+		switch state {
+		case "unknown":
+			return false, errRepository
+		case "created":
+			return true, nil
+		case "repeat":
+			return false, nil
+		case "conflict":
+			return false, errConflict
+		case "full":
+			return false, errFull
+		case "retry":
+			// QueryRow released the connection. A new statement sees the winner.
+			continue
+		default:
+			return false, errors.New("invalid admission outcome")
 		}
-		if !errors.Is(err, pgx.ErrNoRows) {
-			return err
-		}
-		var n int
-		if err = tx.QueryRow(ctx, "SELECT count(*) FROM ft_tasks WHERE status IN ('queued','running')").Scan(&n); err != nil {
-			return err
-		}
-		if n >= s.capacity {
-			return errFull
-		}
-		_, err = tx.Exec(ctx, `INSERT INTO ft_tasks(task_id,thread_id,input,status,deadline,traceparent)
-    VALUES ($1,$2,$3,'queued',clock_timestamp()+$4::bigint*interval '1 millisecond',$5)`, in.ID, "ft35:"+in.Mode+":"+in.ID, in, in.Timeout, header(ctx))
-		if err != nil {
-			return err
-		}
-		if err = enqueue(ctx, tx, in.ID); err != nil {
-			return err
-		}
-		created = true
-		return event(ctx, tx, in.ID, "", 0, "queued", nil)
-	})
-	return created, err
-}
-
-// Lock only the outbox row while awaiting mandatory publisher confirmation.
-// A crash after broker confirmation but before COMMIT is an intentional duplicate window.
-func (s *store) next(ctx context.Context, publish func(context.Context, string) error) (bool, error) {
-	ctx, stop := context.WithTimeout(ctx, 6*time.Second)
-	defer stop()
-	found := false
-	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		var msg int64
-		var id string
-		var parent string
-		var envelope []byte
-		err := tx.QueryRow(ctx, `SELECT id,task_id,traceparent,input FROM ft_outbox o JOIN ft_tasks USING (task_id) WHERE published_at IS NULL AND ready_at<=clock_timestamp()
-   ORDER BY ready_at,id LIMIT 1 FOR UPDATE OF o SKIP LOCKED`).Scan(&msg, &id, &parent, &envelope)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		found = true
-		var in input
-		if json.Unmarshal(envelope, &in) != nil || !allowFault(in.Fault) {
-			// Quarantine only the disallowed row. Do not claim that it was published.
-			if err := rejectInjected(ctx, tx, id, "", 0); err != nil {
-				return err
-			}
-			_, err := tx.Exec(ctx, "DELETE FROM ft_outbox WHERE id=$1 AND published_at IS NULL", msg)
-			return err
-		}
-		pubctx, span := begin(ctx, "outbox.publish", id, parent)
-		err = publish(pubctx, id)
-		finish(span, err)
-		if err != nil {
-			return err
-		}
-		if _, err = tx.Exec(ctx, "UPDATE ft_outbox SET published_at=clock_timestamp() WHERE id=$1", msg); err != nil {
-			return err
-		}
-		return event(ctx, tx, id, "", 0, "published", map[string]any{"outbox_id": msg})
-	})
-	return found, err
+	}
 }
 
 func (s *store) claim(ctx context.Context, id, worker string) (*job, error) {
 	var j job
 	var ok bool
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		if err := lockTask(ctx, tx, id); err != nil {
+		var previous string
+		if err := tx.QueryRow(ctx, "SELECT worker_id FROM ft_tasks WHERE task_id=$1 FOR UPDATE", id).Scan(&previous); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil
+			}
 			return err
 		}
 		var raw []byte
@@ -168,8 +155,8 @@ func (s *store) claim(ctx context.Context, id, worker string) (*job, error) {
     retry_at=NULL,lease_until=least(deadline,statement_timestamp()+interval '4 seconds')
     WHERE task_id=$1 AND status='queued' AND deadline>statement_timestamp()
       AND (retry_at IS NULL OR retry_at<=statement_timestamp())
-    RETURNING thread_id,input,fence,floor(extract(epoch from deadline)*1000)::bigint,traceparent`, id, worker).
-			Scan(&j.Thread, &raw, &j.Fence, &j.Deadline, &j.Parent)
+    RETURNING thread_id,input,fence,floor(extract(epoch from deadline)*1000)::bigint,traceparent,index_version`, id, worker).
+			Scan(&j.Thread, &raw, &j.Fence, &j.Deadline, &j.Parent, &j.IndexVersion)
 		if errors.Is(err, pgx.ErrNoRows) {
 			// Premature duplicates cannot consume a retry. Its scheduled outbox
 			// record still exists. Sweep owns abandoned leases and expired tasks.
@@ -186,7 +173,15 @@ func (s *store) claim(ctx context.Context, id, worker string) (*job, error) {
 		j.Budget = 1344
 		j.Worker = worker
 		ok = true
-		return event(ctx, tx, id, worker, j.Fence, "claimed", nil)
+		if err := event(ctx, tx, id, worker, j.Fence, "claimed", nil); err != nil {
+			return err
+		}
+		if j.Fence > 1 && previous != "" && previous != worker {
+			return event(ctx, tx, id, worker, j.Fence, "worker_takeover", map[string]any{
+				"previous_worker": previous, "previous_fence": j.Fence - 1,
+			})
+		}
+		return nil
 	})
 	if err != nil || !ok {
 		return nil, err

@@ -5,14 +5,16 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
-	"github.com/jackc/pgx/v5"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 //go:embed index.html
@@ -20,7 +22,7 @@ var index []byte
 var validID = regexp.MustCompile("^[a-z0-9][a-z0-9_-]{0,79}$")
 
 func valid(i input) bool {
-	return validID.MatchString(i.ID) && (i.Repo == "night" || i.Repo == "lake" || i.Repo == "coze") &&
+	return validID.MatchString(i.ID) && validRepo(i.Repo) &&
 		strings.TrimSpace(i.Question) != "" && len(i.Question) <= 4096 && len(i.Followup) <= 2048 &&
 		!strings.ContainsRune(i.Question+i.Followup, 0) && i.Timeout >= 250 && i.Timeout <= 600000 &&
 		(i.Mode == "mock" || i.Mode == "qwen") && allowFault(i.Fault)
@@ -35,6 +37,8 @@ func respond(w http.ResponseWriter, status int, body any) {
 func reject(w http.ResponseWriter, err error) {
 	code, reason := 503, "storage unavailable"
 	switch {
+	case errors.Is(err, errRepository):
+		code, reason = 400, "unknown repository"
 	case errors.Is(err, errConflict):
 		code, reason = 409, "task_id reused with different input"
 	case errors.Is(err, pgx.ErrNoRows):
@@ -52,10 +56,14 @@ func reject(w http.ResponseWriter, err error) {
 const snapshot = `SELECT jsonb_build_object(
  'task_id',t.task_id,'thread_id',t.thread_id,'status',t.status,'worker_id',t.worker_id,'fence',t.fence,
  'created_at',t.created_at,'deadline',t.deadline,'ended_at',t.ended_at,'lease_until',t.lease_until,
+ 'question',t.input->>'question','index_version',t.index_version,'trace_id',split_part(t.traceparent,'-',2),
  'mode',t.input->>'mode','repo',t.input->>'repo','result',b.result,'effect_count',CASE WHEN b.task_id IS NULL THEN 0 ELSE 1 END,
  'receipt_count',(SELECT count(*) FROM ft_receipts WHERE task_id=t.task_id),
  'checkpoint_count',(SELECT count(*) FROM checkpoints WHERE thread_id=t.thread_id),
- 'events',COALESCE((SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM ft_events e WHERE e.task_id=t.task_id),'[]'::jsonb)
+ 'events',COALESCE((SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM (
+    SELECT * FROM ft_events WHERE task_id=t.task_id ORDER BY id DESC LIMIT 50
+ ) e),'[]'::jsonb),
+ 'events_truncated',EXISTS(SELECT 1 FROM ft_events WHERE task_id=t.task_id OFFSET 50)
  ) FROM ft_tasks t LEFT JOIN ft_effects b USING(task_id) WHERE t.task_id=$1`
 
 func (s *store) routes() http.Handler {
@@ -75,7 +83,7 @@ func (s *store) routes() http.Handler {
 			reject(w, err)
 			return
 		}
-		respond(w, 200, map[string]any{"ok": true, "broker": pubReady.Load(), "model": os.Getenv("FT_ALLOW_QWEN")=="1", "workers": workers, "ready_workers": ready, "pids": pids, "pid": os.Getpid(), "capacity": s.capacity, "lab": labEnabled()})
+		respond(w, 200, map[string]any{"ok": true, "broker": pubReady.Load(), "model": os.Getenv("FT_ALLOW_QWEN") == "1", "workers": workers, "ready_workers": ready, "pids": pids, "pid": os.Getpid(), "capacity": s.capacity, "lab": labEnabled()})
 	})
 	mux.HandleFunc("POST /tasks", func(w http.ResponseWriter, r *http.Request) {
 		in := input{Timeout: 120000, Mode: "mock"}
@@ -85,11 +93,11 @@ func (s *store) routes() http.Handler {
 			respond(w, 400, map[string]string{"error": "invalid task"})
 			return
 		}
-		if in.Mode=="qwen" && os.Getenv("FT_ALLOW_QWEN")!="1" {
-            respond(w, 400, map[string]string{"error": "local model not enabled"})
-            return
-        }
-        ctx, span := begin(r.Context(), "api.admit", in.ID, "")
+		if in.Mode == "qwen" && os.Getenv("FT_ALLOW_QWEN") != "1" {
+			respond(w, 400, map[string]string{"error": "local model not enabled"})
+			return
+		}
+		ctx, span := begin(r.Context(), "api.admit", in.ID, "")
 		created, err := s.submit(ctx, in)
 		finish(span, err)
 		if err != nil {
@@ -120,6 +128,9 @@ func (s *store) routes() http.Handler {
 		respond(w, 200, map[string]string{"task_id": id})
 	})
 	s.registerLab(mux)
+	s.registerEvents(mux)
+	s.registerRepositories(mux)
+	s.registerMetrics(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !permittedHost(r.Host) {
 			http.Error(w, "local only", 403)
@@ -134,6 +145,11 @@ func (s *store) routes() http.Handler {
 				http.Error(w, "requires JSON", 415)
 				return
 			}
+		}
+		// Streams enforce a separate lifetime and per-query / per-flush deadlines.
+		if _, pattern := mux.Handler(r); pattern == streamRoute {
+			mux.ServeHTTP(w, r)
+			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
 		defer cancel()
@@ -159,7 +175,8 @@ func (s *store) api(ctx context.Context, url string) error {
 			}
 		}
 	}()
-	srv := http.Server{Addr: ":18535", Handler: s.probes(ctx, false, s.routes()), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 12 * time.Second, IdleTimeout: 20 * time.Second}
+	srv := http.Server{Addr: ":18535", Handler: s.probes(ctx, false, s.routes()), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 12 * time.Second, IdleTimeout: 20 * time.Second,
+		BaseContext: func(net.Listener) context.Context { return ctx }}
 	finished := make(chan struct{})
 	go func() {
 		<-ctx.Done()

@@ -1,9 +1,59 @@
 name: Verify standalone release
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  postgres:
+    name: PostgreSQL + race (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [release, lab]
+    env:
+      # Use the hosted runner's Go launcher, matching the release toolchain.
+      GOTOOLCHAIN: go1.27.5
+      CGO_ENABLED: "1"
+      GOWORK: "off"
+      FT_TEST_POSTGRES: "1"
+      FT_LAB: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Exercise both DB and HTTP boundaries with an ephemeral PostgreSQL
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          digest="$(python3 -c 'import json; print(json.load(open("images.json"))["postgres"]["digest"])')"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export POSTGRES_PASSWORD
+          pg="$(docker run -d --rm -e POSTGRES_PASSWORD -p 127.0.0.1::5432 "docker.io/library/postgres@$digest")"
+          trap 'docker rm -f -v "$pg" >/dev/null' EXIT
+          for _ in {1..60}; do
+            if docker exec "$pg" pg_isready -q -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec "$pg" pg_isready -h 127.0.0.1 -U postgres
+          address="$(docker port "$pg" 5432/tcp)"
+          [[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]
+          export FT_DATABASE_URL="postgresql://postgres:${POSTGRES_PASSWORD}@${address}/postgres?sslmode=disable"
+          unset POSTGRES_PASSWORD
+          tags=""
+          if [[ "$PROFILE" == lab ]]; then tags=fieldtrace_lab; fi
+          cd runtime
+          go version
+          go test -race -count=1 -json -mod=readonly -buildvcs=false -timeout=4m -tags="$tags" ./... \
+            | python3 -B ../tests/go_gate.py
+
   compose:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -21,4 +71,7 @@ jobs:
           python3 -B scan.py .
           python3 -B rights.py
           python3 -B ft.py reproduce --fresh
-          python3 -B ft.py reproduce --lab --offline
+          python3 -B ft.py up --lab --offline
+          trap 'python3 -B ft.py stop --lab' EXIT
+          python3 -B ft.py check --lab
+          python3 -B tests/index_takeover.py

@@ -7,7 +7,6 @@ from contextlib import AsyncExitStack
 
 for key in ("LANGCHAIN_TRACING_V2", "LANGSMITH_TRACING", "LANGCHAIN_TRACING"):
     os.environ[key] = "false"
-os.environ["OPENAI_BASE_URL"] = "http://127.0.0.1:18376/v1"
 import httpx
 from langchain_mcp_adapters.tools import load_mcp_tools
 from langchain_openai import ChatOpenAI
@@ -15,6 +14,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from . import ROOT
+from .snapshots import PATTERN
 from .tools import validate_args, PINS
 
 LIMIT = 128
@@ -40,7 +40,11 @@ def mock_reply(record):
 
 
 class Bus:
-    def __init__(self, mode):
+    def __init__(self, mode, *, endpoint=BASE):
+        # Instance-scoped so a linked worker never redirects a local one.
+        if endpoint not in {BASE, "http://ft38-model:18376/v1"}:
+            raise ValueError("unsupported local model endpoint")
+        self.endpoint = endpoint
         self.mode = mode
         self.services = {}
         self.shutdown = asyncio.Event()
@@ -49,7 +53,7 @@ class Bus:
         self.http = httpx.AsyncClient(trust_env=False, timeout=120)
         self.sync = httpx.Client(trust_env=False, timeout=120)
         if self.mode == 'qwen':
-            self.model = ChatOpenAI(base_url=BASE, api_key="local", max_retries=0,
+            self.model = ChatOpenAI(base_url=self.endpoint, api_key="local", max_retries=0,
                 http_async_client=self.http, http_client=self.sync, timeout=120,
                 use_responses_api=False, extra_body={'cache_prompt': True},
                 **PARAMS).bind(response_format=FORMAT)
@@ -81,7 +85,7 @@ class Bus:
                 raise
 
     async def ready(self, slug):
-        if slug not in PINS:
+        if slug not in PINS and not PATTERN.fullmatch(slug):
             raise ValueError("unknown index")
         if slug not in self.services:
             ready = asyncio.get_running_loop().create_future()
@@ -109,7 +113,7 @@ class Bus:
             return dict(raw=json.dumps(mock_reply(record)), prompt=0, completion=0)
         messages = record['messages']
         if native:
-            response = await self.http.post(BASE+'/chat/completions',
+            response = await self.http.post(self.endpoint+'/chat/completions',
                 json=dict(**PARAMS, messages=messages, stream=False, cache_prompt=True,
                           response_format=FORMAT))
             data = response.raise_for_status().json()

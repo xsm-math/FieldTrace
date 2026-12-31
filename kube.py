@@ -29,7 +29,7 @@ from urllib.parse import urlunsplit
 ROOT = Path(__file__).resolve().parent
 NS = "fieldtrace"
 PORT = 18540
-RUNTIME = "fieldtrace/runtime:release40"
+RUNTIME = "fieldtrace/runtime:release41"
 
 # Run inside the API container. The password never leaves its environment.
 QUEUE = """import base64, http.client, json, os, urllib.parse

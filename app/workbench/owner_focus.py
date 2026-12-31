@@ -2,8 +2,8 @@
 from collections import defaultdict
 import json
 
-from flow15.recall import _terms, _FORBID
-from compress9.index import canon
+from retrieval.hybrid.recall import _terms, _FORBID
+from retrieval.compact.index import canon
 from agent16.engine import tokenizer
 from agent16.prepared import prepared
 

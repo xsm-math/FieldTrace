@@ -1,0 +1,235 @@
+// Copy this file alongside store_test.go in a scratch copy of either release.
+// The delay replaces only the AMQP publish callback. All SQL runs on PostgreSQL.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/rand"
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+func benchMS(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }
+
+func benchPct(values []float64, p int) float64 {
+	sort.Float64s(values)
+	return values[(len(values)*p+99)/100-1]
+}
+
+func TestPublisherBench(t *testing.T) {
+	for round := 1; round <= 3; round++ {
+		for _, delay := range []int{0, 300} {
+			for _, parallel := range []int{16, 64} {
+				t.Run(fmt.Sprintf("r%d_d%d_c%d", round, delay, parallel), func(t *testing.T) {
+					publisherRound(t, round, delay, parallel)
+				})
+			}
+		}
+	}
+}
+
+func publisherRound(t *testing.T, round, delay, parallel int) {
+	owner := lockTestStore(t) // isolated random schema, dropped by test cleanup
+	cfg := owner.Pool.Config()
+	cfg.MaxConns = 6
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatal(safeError(err))
+	}
+	defer pool.Close()
+	s := &store{Pool: pool, capacity: 96}
+	// Establish all six connections before measuring pool waits.
+	var ready []*pgxpool.Conn
+	for range 6 {
+		c, e := s.Acquire(ctx)
+		if e != nil {
+			for _, held := range ready {
+				held.Release()
+			}
+			t.Fatal(safeError(e))
+		}
+		ready = append(ready, c)
+	}
+	for _, c := range ready {
+		c.Release()
+	}
+
+	item := func(id string) input {
+		return input{ID: id, Repo: "night", Mode: "mock", Question: "User.id", Timeout: 120000}
+	}
+	// These four messages precede the admission load by ready_at, id.
+	for n := 0; n < 4; n++ {
+		if ok, e := s.submit(ctx, item(fmt.Sprintf("pilot-%d", n))); e != nil || !ok {
+			t.Fatal("cannot create pilot", e)
+		}
+	}
+
+	const count = 128
+	type admission struct {
+		ms      float64
+		end     time.Time
+		created bool
+		err     error
+	}
+	queue := make(chan input, count)
+	for _, n := range rand.New(rand.NewSource(41)).Perm(count) {
+		queue <- item(fmt.Sprintf("request-%02d", n%64))
+	}
+	close(queue)
+	results := make(chan admission, count)
+	cancelResult := make(chan admission, 1)
+	start := make(chan struct{})
+	warmed := make(chan struct{}, parallel+1)
+	for range parallel {
+		go func() {
+			warmed <- struct{}{}
+			select {
+			case <-ctx.Done():
+				return
+			case <-start:
+			}
+			for in := range queue {
+				before := time.Now()
+				ok, e := s.submit(ctx, in)
+				results <- admission{benchMS(time.Since(before)), time.Now(), ok, e}
+			}
+		}()
+	}
+	go func() {
+		warmed <- struct{}{}
+		select {
+		case <-ctx.Done():
+			return
+		case <-start:
+		}
+		ts := time.Now()
+		e := s.cancel(ctx, "pilot-0")
+		cancelResult <- admission{ms: benchMS(time.Since(ts)), err: e}
+	}()
+	for range parallel + 1 {
+		<-warmed
+	}
+	baseline := s.Stat()
+	var burst time.Time
+	var connections int32
+	var message string
+	fake := func(call context.Context, id string) error {
+		message = id
+		if burst.IsZero() {
+			connections = s.Stat().AcquiredConns()
+			burst = time.Now()
+			close(start)
+		}
+		if delay == 0 {
+			return nil
+		}
+		select {
+		case <-call.Done():
+			return call.Err()
+		case <-time.After(time.Duration(delay) * time.Millisecond):
+			return nil
+		}
+	}
+	began := time.Now()
+	ok, e := s.next(ctx, fake)
+	firstMS := benchMS(time.Since(began))
+	if e != nil || !ok || message != "pilot-0" {
+		t.Fatal("first dispatch", e)
+	}
+	var latencies []float64
+	var created int
+	end := burst
+	for range count {
+		select {
+		case <-ctx.Done():
+			t.Fatal("admission deadline")
+		case result := <-results:
+			if result.err != nil {
+				t.Fatal("admission", result.err)
+			}
+			if result.created {
+				created++
+			}
+			if result.end.After(end) {
+				end = result.end
+			}
+			latencies = append(latencies, result.ms)
+		}
+	}
+	var cancellation admission
+	select {
+	case <-ctx.Done():
+		t.Fatal("cancel deadline")
+	case cancellation = <-cancelResult:
+		if cancellation.err != nil || created != 64 {
+			t.Fatal("unexpected cancellation or duplicates", created, cancellation.err)
+		}
+	}
+	after := s.Stat()
+	if j, e := s.claim(ctx, "pilot-0", "worker"); j != nil || e != nil {
+		t.Fatal("cancelled task executed", e)
+	}
+
+	// Isolate serial service throughput from the burst. There are exactly
+	// three delayed confirms, three real claims and three durable effects.
+	var publish []float64
+	serviceStart := time.Now()
+	for n := 1; n < 4; n++ {
+		id := fmt.Sprintf("pilot-%d", n)
+		ts := time.Now()
+		sent, e := s.next(ctx, fake)
+		publish = append(publish, benchMS(time.Since(ts)))
+		if e != nil || !sent || message != id {
+			t.Fatal("dispatch", e)
+		}
+		j, e := s.claim(ctx, id, "worker")
+		if e != nil || j == nil {
+			t.Fatal("claim", e)
+		}
+		if e = s.settle(ctx, j, json.RawMessage(`{"status":"answer"}`), ""); e != nil {
+			t.Fatal("effect", e)
+		}
+	}
+	service := time.Since(serviceStart)
+	for n := 1; n < 4; n++ {
+		if j, e := s.claim(ctx, fmt.Sprintf("pilot-%d", n), "duplicate-worker"); j != nil || e != nil {
+			t.Fatal("duplicate executed", e)
+		}
+	}
+	var valid bool
+	e = s.QueryRow(ctx, `SELECT count(*)=68 AND count(*) FILTER(WHERE status='queued')=64
+        AND count(*) FILTER(WHERE status='cancelled')=1
+        AND (SELECT count(*) FROM ft_outbox WHERE published_at IS NOT NULL)=4
+        AND (SELECT count(*) FROM ft_outbox WHERE published_at IS NULL)=64
+        AND (SELECT count(*) FROM ft_effects)=3
+        AND (SELECT count(*) FROM ft_events WHERE kind='duplicate')=4 FROM ft_tasks`).Scan(&valid)
+	if e != nil || !valid {
+		t.Fatal("incorrect final database state", e)
+	}
+
+	row := map[string]any{
+		"round": round, "delay_ms": delay, "concurrency": parallel, "seed": 41,
+		"pool_size": cfg.MaxConns, "connections_in_callback": connections,
+		"empty_acquires":     after.EmptyAcquireCount() - baseline.EmptyAcquireCount(),
+		"pool_wait_total_ms": benchMS(after.EmptyAcquireWaitTime() - baseline.EmptyAcquireWaitTime()),
+		"requests":           count, "admitted": created, "duplicate_requests": count - created,
+		"request_p50_ms": benchPct(latencies, 50), "request_p95_ms": benchPct(latencies, 95),
+		"requests_per_s": count / end.Sub(burst).Seconds(), "new_tasks_per_s": float64(created) / end.Sub(burst).Seconds(),
+		"cancel_ms": cancellation.ms, "burst_publish_ms": firstMS,
+		"serial_publish_p50_ms": benchPct(publish, 50), "serial_publish_p95_ms": benchPct(publish, 95),
+		"serial_effects_per_s": 3 / service.Seconds(), "effects": 3, "duplicate_effects": 0,
+		"db_validated": valid, "broker": "simulated_confirm", "model": "none",
+	}
+	blob, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Println("FT_BENCH", string(blob))
+}

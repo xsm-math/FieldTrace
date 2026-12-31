@@ -1,4 +1,4 @@
-module fieldtrace/cloud35
+module github.com/xsm-math/FieldTrace/runtime
 
 go 1.25
 

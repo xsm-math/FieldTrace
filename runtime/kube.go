@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"errors"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"strconv"
@@ -38,7 +38,7 @@ func newDrainGate(signal context.Context, grace time.Duration) *drainGate {
 		g.mu.Lock()
 		active := g.active
 		g.mu.Unlock()
-		log.Printf("worker drain requested active=%t", active)
+		slog.Info("worker.drain_requested", "active", active)
 		if active {
 			timer := time.NewTimer(grace)
 			defer timer.Stop()
@@ -46,7 +46,7 @@ func newDrainGate(signal context.Context, grace time.Duration) *drainGate {
 			case <-ctx.Done():
 				return
 			case <-timer.C:
-				log.Print("worker drain deadline exceeded; releasing delivery")
+				slog.Warn("worker.drain_deadline")
 			}
 		}
 		stop()
@@ -68,7 +68,7 @@ func (g *drainGate) dispatch(ctx context.Context, d amqp.Delivery, handle func(c
 		g.active = false
 		g.mu.Unlock()
 		if g.signal.Err() != nil {
-			log.Print("worker drain complete")
+			slog.Info("worker.drain_complete")
 			g.stop()
 		}
 	}()
@@ -135,7 +135,7 @@ func (s *store) workerProbes(signal context.Context) (*http.Server, error) {
 		WriteTimeout: 3 * time.Second, IdleTimeout: 5 * time.Second}
 	go func() {
 		if err := srv.Serve(socket); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Printf("worker probe error: %T", err)
+			slog.Error("worker.probe", "error.type", safeError(err))
 		}
 	}()
 	return srv, nil

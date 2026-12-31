@@ -24,7 +24,7 @@ def verify():
         require(rel not in files and p.resolve()==p and p.is_relative_to(ROOT) and p.is_file() and
                 hashlib.sha256(p.read_bytes()).hexdigest()==sha,"source hash mismatch: "+rel)
         files.add(rel)
-    require({"LICENSE","NOTICE","NOTICE.md","rights.py","DATA_PROVENANCE.md","DATA.json","ft.py","Dockerfile",".dockerignore","runtime/go.mod","app/cloud38/graph.py"}<=files,
+    require({"LICENSE","NOTICE","NOTICE.md","rights.py","DATA_PROVENANCE.md","DATA.json","ft.py","Dockerfile",".dockerignore","runtime/go.mod","app/durable/entry.py"}<=files,
             "incomplete release manifest")
     for name in ("runtime","app","k8s","third_party"):
         for p in (ROOT/name).rglob("*"):
@@ -46,7 +46,7 @@ def build(args):
     profile="lab" if args.lab else "release"
     flags=["--no-cache"] if args.fresh else []
     sp.run(["docker","build","--network=none","--pull=false","--progress=plain",*flags,
-            "--build-arg","PROFILE="+profile,"-t","fieldtrace/runtime:"+profile+"40","."],check=True)
+            "--build-arg","PROFILE="+profile,"-t","fieldtrace/runtime:"+profile+"41","."],check=True)
 
 def instance(lab,create=False):
     base=ROOT/".data"/("lab" if lab else "default")
@@ -69,11 +69,11 @@ class Compose:
         self.port=18542 if lab else 18541
         self.base=ROOT/".data"/("lab" if lab else "default")
         d=instance(lab,create)
-        self.project=("ft40-lab-" if lab else "ft40-")+d["id"][:12]
+        self.project=("ft41-lab-" if lab else "ft41-")+d["id"][:12]
         self.env={k:v for k,v in os.environ.items() if not k.startswith(("FT_","COMPOSE_"))}
-        self.env.update(FT_IMAGE="fieldtrace/runtime:"+("lab" if lab else "release")+"40",
+        self.env.update(FT_IMAGE="fieldtrace/runtime:"+("lab" if lab else "release")+"41",
              FT_INIT_SQL=(ROOT/"init.sql").read_text("utf8"),
-             FT_PORT=str(self.port),FT_MQ_PW=d["mq"],FT_ROOT_PW=d["db"],FT_APP_PW=d["app"],
+             FT_OTLP_TRACES_ENDPOINT=os.getenv("FT_OTLP_TRACES_ENDPOINT",""),FT_PORT=str(self.port),FT_MQ_PW=d["mq"],FT_ROOT_PW=d["db"],FT_APP_PW=d["app"],
              FT_TEST_SWITCH=str(int(lab)),FT_VOTE_KEY=secrets.token_hex(32) if model else d["vote"],
              FT_MODEL=str(int(model)),FT_MASTER=d["master"],
              FT_WORKER_KEY=hmac.digest(bytes.fromhex(d["master"]),b"fieldtrace/cloud38/worker","sha256").hex())
@@ -111,31 +111,49 @@ def main():
     os.chdir(ROOT)
     os.umask(0o077)
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action",choices="prepare build up check reproduce status stop purge model-bridge".split())
+    cli.add_argument("action",choices="prepare build up check reproduce status stop purge index model-bridge".split())
     cli.add_argument("--cache",type=Path)
     cli.add_argument("--offline",action="store_true")
     cli.add_argument("--fresh",action="store_true",help="ignore the Docker layer cache")
     cli.add_argument("--lab",action="store_true",help="independent lab image + instance and destructive Worker test")
     cli.add_argument("--model",action="store_true",help="opt in to a local model bridge")
+    cli.add_argument("--repo",help="new or existing local repository slug")
+    cli.add_argument("--source",type=Path,help="trusted local Go source directory")
+    cli.add_argument("--version",help="reactivate a retained snapshot by full digest")
     cli.add_argument("--out",type=Path)
     cli.add_argument("--confirm",action="store_true",help="confirm deletion of this installation's Compose data")
     args=cli.parse_args()
-    if args.lab and args.model:cli.error("the isolated fault suite uses Mock only")
-    if args.model and args.action not in ("up","check"):
+    if args.lab and args.model and args.action not in ("up","check","model-bridge"):
+        cli.error("start the model bridge explicitly for a physical lab call")
+    if args.model and args.action not in ("up","check","model-bridge"):
         cli.error("run up --model, model-bridge in another terminal, then check --model")
     if args.action=="model-bridge":
-        require(not args.lab,"model bridge disabled for lab")
         sys.dont_write_bytecode=True
         verify()
         sys.path.insert(0,str(ROOT/"app"))
-        from cloud38 import model_link as link
-        os.environ["FT38_LINK_KEY"]=instance(False)["master"]
+        from durable import model_link as link
+        os.environ["FT38_LINK_KEY"]=instance(args.lab)["master"]
         return link.runner(link.Event())
     if args.action=="prepare":return prepare(args)
     if args.action=="build":return build(args)
     if args.action in ("up","reproduce"):
         build(args)
     c=Compose(args.lab,args.model,args.action in ("up","reproduce"))
+    if args.action=="index":
+        if not re.fullmatch("[a-z][a-z0-9_-]{0,39}",args.repo or "") or args.repo in {"night","lake","coze"}:
+            cli.error("provide a non-reserved --repo slug")
+        if bool(args.source)==bool(args.version):
+            cli.error("provide exactly one --source or --version")
+        flags=["-e","FT_INDEX_REPO="+args.repo]
+        if args.source:
+            path=args.source.absolute()
+            require(path.resolve()==path and path.is_dir() and path!=path.parent
+                    and not any(ch in str(path) for ch in (":",",","\\n","\\r")),"invalid source directory")
+            flags+=["-v",str(path)+":/input:ro"]
+        else:
+            require(re.fullmatch("[0-9a-f]{64}",args.version),"invalid version")
+            flags+=["-e","FT_INDEX_VERSION="+args.version]
+        return c.call("run","--rm","--no-deps","-T",*flags,"migrate","ft38","index")
     if args.action=="stop":return c.stop()
     if args.action=="purge":
         require(args.confirm,"pass --confirm to delete this installation's volumes")

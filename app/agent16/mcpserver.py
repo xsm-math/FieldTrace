@@ -2,7 +2,7 @@
 import argparse
 import json
 import sys
-from .tools import PINS, Registry, TOOLS
+from .tools import Registry, TOOLS
 
 VERSIONS = ('2024-11-05','2025-03-26','2025-06-18','2025-11-25')
 MAX_REQUEST = 256 * 1024
@@ -86,7 +86,7 @@ class Session:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('slug',choices=list(PINS))
+    parser.add_argument('slug')
     args=parser.parse_args()
     session=Session(Registry(args.slug))
     stream=sys.stdin.buffer

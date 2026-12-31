@@ -13,12 +13,12 @@ from .adapters import Bus, LIMIT
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import StateGraph, START, END
 
-from flow11 import context
-from flow13.deploy import public
-from flow13.query import catalog, view
-from flow14 import route
-from flow14.run import Tokenizer, catalogs
-from flow15.project import project
+from retrieval import context
+from retrieval.catalog.deploy import public
+from retrieval.catalog.query import catalog, view
+from retrieval.planning import route
+from retrieval.planning.run import Tokenizer, catalogs
+from retrieval.hybrid.project import project
 from . import gate
 from .tools import Registry, _pinned, validate_args
 
@@ -52,7 +52,7 @@ def elapsed(start):
 @lru_cache(maxsize=3)
 def resources(slug):
     bundle = _pinned(slug)
-    words = catalogs()[slug]
+    words = {} if '@' in slug else catalogs()[slug]
     exposed = public(bundle)
     g = view(exposed['graph'], True)
     idx = context._index(g, catalog(g,words), context._joins(g,exposed['extra']))

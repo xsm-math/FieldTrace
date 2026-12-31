@@ -4,26 +4,66 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"log"
+	"log/slog"
+	"net"
 	"os"
 	"os/signal"
+	"regexp"
 	"strconv"
 	"syscall"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+var sqlState = regexp.MustCompile("^[0-9A-Z]{5}$")
+
+// Classify wrapped errors without serializing their text, SQL, URIs or stack.
 func safeError(e error) string {
 	var p *pgconn.PgError
-	if errors.As(e, &p) {
-		return p.Code + " " + p.Message
+	var op *net.OpError
+	switch {
+	case e == nil:
+		return "ok"
+	case errors.Is(e, context.DeadlineExceeded):
+		return "timeout"
+	case errors.Is(e, context.Canceled):
+		return "cancelled"
+	case errors.Is(e, errFull):
+		return "capacity"
+	case errors.Is(e, errConflict):
+		return "idempotency_conflict"
+	case errors.Is(e, errStale):
+		return "lease_lost"
+	case errors.Is(e, errNoConfirm):
+		return "mq_unconfirmed"
+	case errors.Is(e, errReturned):
+		return "mq_unroutable"
+	case errors.Is(e, errGraph):
+		return "graph_failed"
+	case errors.Is(e, errRepository):
+		return "invalid_repository"
+	case errors.Is(e, errOTLPNetwork):
+		return "collector_unavailable"
+	case errors.Is(e, errOTLPResponse):
+		return "collector_rejected"
+	case errors.Is(e, errOTLPEndpoint):
+		return "invalid_local_otlp_endpoint"
+	case errors.As(e, &p) && sqlState.MatchString(p.Code):
+		return "postgres_" + p.Code
+	case errors.As(e, &op):
+		if op.Timeout() {
+			return "network_timeout"
+		}
+		return "network"
 	}
 	return fmt.Sprintf("%T", e)
 }
+
 func run() error {
 	if len(os.Args) != 2 {
-		return errors.New("expected migrate, api, or worker")
+		return errors.New("expected migrate, index, api, or worker")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -80,6 +120,8 @@ func run() error {
 	case "migrate":
 		_, err = db.Exec(ctx, schema)
 		return err
+	case "index":
+		return s.importIndex(ctx)
 	case "api":
 		return s.api(ctx, url)
 	case "worker":
@@ -88,8 +130,20 @@ func run() error {
 		return errors.New("invalid command")
 	}
 }
+func role() string {
+	if len(os.Args) == 2 {
+		switch os.Args[1] {
+		case "api", "worker", "migrate", "index":
+			return os.Args[1]
+		}
+	}
+	return "unknown"
+}
+
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("service", "fieldtrace."+role()))
 	if err := run(); err != nil {
-		log.Fatal(safeError(err))
+		slog.Error("runtime.stopped", "error.type", safeError(err))
+		os.Exit(1)
 	}
 }

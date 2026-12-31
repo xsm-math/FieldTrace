@@ -1,15 +1,12 @@
 """Runtime subset of FieldTrace agent16.prepared."""
 import asyncio
 from functools import lru_cache
-import json
-import math
 import threading
-import time
-from flow11 import context
-from flow13.deploy import public
-from flow14 import route, planner
-from flow15.project import _graph, Lexicon, affinity
-from .engine import Runtime, resources, tokenizer, digest, elapsed
+from retrieval import context
+from retrieval.catalog.deploy import public
+from retrieval.planning import route, planner
+from retrieval.hybrid.project import _graph, Lexicon, affinity
+from .engine import Runtime, resources, tokenizer
 
 class Prepared:
     def __init__(self, slug):
@@ -53,34 +50,3 @@ class PreparedRuntime(Runtime):
         s['turns'].append(rec)
         d.update(selected=rec['selected'],tokens=rec['tokens'],route=rec['route'],prepared=True)
         return 'plan'
-
-def audit(path):
-    from blind12.common import questions, hexdigest
-    from flow15 import run
-    from flow14.run import load
-    run.run(verify=True)
-    manifest = load(run.OUT/'manifest.json')
-    rows = []
-    summary = {}
-    for slug in sorted(run.PINS):
-        src = run.path(slug)
-        if hexdigest(src)!=manifest['files'][src.name]:
-            raise ValueError('historical projection mismatch')
-        ref = load(src)['D']
-        start = time.perf_counter()
-        index = prepared(slug)
-        cold = elapsed(start)
-        times = []
-        for q in questions(slug):
-            start = time.perf_counter()
-            rec = index.project(q['question'],q['followup'])
-            times.append(elapsed(start))
-            if digest(rec)!=digest(ref[q['id']]):
-                raise ValueError(f"{slug} {q['id']} changed projection")
-            rows.append(dict(repo=slug, qid=q['id'], ms=times[-1],sha256=digest(rec)))
-        n = len(times)
-        summary[slug] = dict(exact=n, cold_ms=cold, total_ms=round(sum(times),3),
-                             p95_ms=sorted(times)[math.ceil(.95*n)-1])
-        print(slug,summary[slug],flush=True)
-    with path.open('x',encoding='utf8') as out:
-        json.dump(dict(unit='Flow15 projection only',summary=summary,rows=rows),out,indent=2)

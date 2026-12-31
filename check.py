@@ -11,6 +11,7 @@ import time
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parent
+ENDPOINTS="只知道用户的 UserToken，怎么查出他所属的 UserGroup？"
 PATH="从用户令牌 UserToken 通过用户 User、用户组成员 UserGroupMember 到用户组 UserGroup，如何连表？"
 QUERY=[("night",PATH,"answer"),("night","User.last_active_time 是哪一列？","answer"),
        ("night","字段 username 在哪张表？","clarify"),("night","字段 unknown_business_flag 在哪张表？","missing")]
@@ -74,7 +75,7 @@ def run(port,out,lab=False,controller=None,model=False):
     need(not out.exists(),"use a new evidence path")
     start=datetime.now(timezone.utc).isoformat()
     h=ready(port,lab)
-    prefix="ft40-"+secrets.token_hex(6)
+    prefix="ft41-"+secrets.token_hex(6)
     rows={}
     report=dict(started=start,lab=lab,mode="qwen" if model else "mock",workers=sorted(h["ready_workers"]),
                 prefix=prefix,http={},tasks=rows,passed=False)
@@ -92,7 +93,7 @@ def run(port,out,lab=False,controller=None,model=False):
         need(row["status"]=="succeeded" and row["effects"]==1 and row["checkpoints"]>0 and
              row["outcome"]==expected,"unverified result "+str(row.get("outcome")))
         if expected=="answer":need(row["sites"],"answer without evidence")
-        if body["question"]==PATH:
+        if body["question"] in (PATH,ENDPOINTS):
             ans=j["result"]["answer"]
             need(ans["tables"]==["UserToken","User","UserGroupMember","UserGroup"] and
                  len(ans["hops"])==3 and all(hop["pairs"] for hop in ans["hops"]),"incorrect multi-hop path")
@@ -104,8 +105,8 @@ def run(port,out,lab=False,controller=None,model=False):
         for path in ("/live","/startup","/ready"):
             report["http"][path]=request(port,path)[0]
         normal=payload(prefix+"-0",PATH)
-        if model:
-            need(h["model"] and not lab,"model adapter not enabled")
+        if model and not lab:
+            need(h["model"],"model adapter not enabled")
             normal["mode"]="qwen"
             # A contextual graph query goes through the planner. A per-run
             # reference keeps this physical-call probe out of the vote cache.
@@ -117,6 +118,9 @@ def run(port,out,lab=False,controller=None,model=False):
         elif lab:
             need(controller is not None,"isolated controller required")
             key=prefix+"-committed"
+            if model:
+                need(h["model"],"model adapter not enabled")
+                normal.update(mode="qwen",question=ENDPOINTS)
             body=dict(normal,task_id=key,fault="committed")
             need(submit(body)==202,"lab admission")
             paused=observe(key,lambda j:any(e["kind"]=="paused" for e in j["events"]))
@@ -129,6 +133,10 @@ def run(port,out,lab=False,controller=None,model=False):
             need(j["worker_id"] in set(h["ready_workers"])-{paused["worker_id"]} and
                  j["fence"]==2 and j["receipt_count"]==j["result"]["reuse"]==1 and
                  sum(e["kind"]=="model_return" for e in j["events"])==1,"not recovered")
+            kinds=[e["kind"] for e in j["events"]]
+            need(all(k in kinds for k in ("worker_takeover","receipt_reused","lease_expired")),"missing transition")
+            if model:
+                need(j["result"]["tokens"]>0,"model not invoked")
             controller.call("up","-d","--no-deps","--scale","worker=2","worker")
             ready(port,True)
         else:

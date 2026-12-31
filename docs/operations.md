@@ -2,7 +2,7 @@
 
 [回到首页](../README.md) · [评测方法](evaluation.md) · [授权和来源](../DATA_PROVENANCE.md)
 
-所有命令在仓库根目录执行。默认仅支持已锁定的三个上游快照。请使用受信的本地环境，勿对公网暴露服务。
+所有命令在仓库根目录执行。默认带三个已锁定的上游快照，也可[导入本地 Go 项目](indexes.md)。请使用受信的本地环境，勿对公网暴露服务。
 
 ## 一条命令验收
 
@@ -43,7 +43,7 @@ Go 管理任务幂等、背压、租约与最终提交。LangGraph 使用线程�
 python3 -B ft.py reproduce --lab
 ```
 
-演练使用单独的 `fieldtrace_lab` 构建标签、运行开关、随机项目 ID、网络、凭据、卷和端口 18542。默认 Go 二进制不注册演练路由，误设运行开关也无法开启。演练仅用 Mock，确认回执已提交、业务结果尚未提交，才强制终止本项目中对应的 Worker 容器。等待另一 Worker 以更高 fence 接管，检查复用回执、物理返回一次、业务结果一条，并恢复两个 Worker。演练期间不要提交其他请求。
+演练使用单独的 `fieldtrace_lab` 构建标签、运行开关、随机项目 ID、网络、凭据、卷和端口 18542。默认 Go 二进制不注册演练路由，误设运行开关也无法开启。默认演练使用 Mock，确认回执已提交、业务结果尚未提交，才强制终止本项目中对应的 Worker 容器。等待另一 Worker 以更高 fence 接管，检查复用回执、物理返回一次、业务结果一条，并恢复两个 Worker。演练期间不要提交其他请求。
 
 ## 本地模型可选验收
 
@@ -58,6 +58,31 @@ python3 -B ft.py check --model
 ```
 
 桥接进程只访问本机 18378 与 18376，模型无需绑定局域网。每次启动模型实例更新跨任务投票缓存的签名密钥。更换模型须停栈并重新启动。`check --model` 对含补充语境的三跳问题要求模型返回事件和正 Token 数，不接受门控或缓存代替本次物理调用。模型身份由服务提供方保证，客户端不验证权重。完成后中断桥接进程，执行 `python3 -B ft.py stop`。未开启模型时工作台禁用模型选项，API 也拒绝该模式。
+
+## 真实模型接管
+
+停止其他实例和桥接，保留回环模型服务。三个终端使用同一发行目录。下面的检查会强制终止持有已提交规划回执的 Worker。
+
+```sh
+python3 -B ft.py up --lab --model
+# 第二个终端
+python3 -B ft.py model-bridge --lab
+# 第三个终端
+python3 -B ft.py check --lab --model
+```
+
+前往 [演练工作台](http://127.0.0.1:18542/)，用 `.data/lab/check-*.json` 内的任务 ID 回查。问题只指定起止点。故障演练绕过合并、缓存和模型门控，以验证物理调用。结束时先关桥接，再执行 `python3 -B ft.py stop --lab`。正式栈无法注入暂停。
+
+## 进度流和分页
+
+```sh
+curl -N http://127.0.0.1:18541/tasks/demo-01/stream
+curl -N -H 'Last-Event-ID: 3' http://127.0.0.1:18541/tasks/demo-01/stream
+curl -sS 'http://127.0.0.1:18541/tasks/demo-01/events?after=3&limit=10'
+curl -sS http://127.0.0.1:18541/metrics
+```
+
+任务快照只返回最近 50 个事件。`before` 和 `after` 都是排他的事件 ID，不可同时使用。分页上限 100 条，返回升序，回看时取最早一条的 ID。SSE 发送持久化事件，包含完成节点、模型返回和故障进度，不暴露模型思维过程。重连以 Last-Event-ID 优先，事件 ID 在所有任务间分配，单任务可跳号。每进程最多 16 路订阅，每 400 ms 读一次，8 秒保活，11 分钟断开。终态 `done` 之后的迟到写入诊断可另查历史。[指标与跨层追踪](observability.md)。
 
 ## 本地 Kubernetes
 
@@ -81,6 +106,6 @@ kind delete cluster --name ft40
 
 - `python3 -B ft.py prepare` 单独准备输入。首次需要访问 Docker Hub、GitHub codeload、Hugging Face、PyPI 文件源与 Go 模块代理。版本见 [镜像锁](../images.json)、[输入摘要](../deploy/runtime.sha256) 和 [依赖锁](../deps.lock.json)。按[镜像摘要](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)与 Linux amd64 配置 ID 核对。RabbitMQ 使用 [4.4.2](https://www.rabbitmq.com/release-information)。镜像本地别名由脚本按摘要建立，勿跳过准备直接运行 Compose。
 - 预热后可执行 `python3 -B ft.py reproduce --offline --fresh`。`--fresh` 禁用构建层缓存。换目录时可用 `--cache DIR` 指向只含 `blind12`、`c9-tok`、`wheels`、`goproxy` 的缓存根目录，本地 Docker 也必须已有锁定镜像。哈希不匹配时停止，不能跳过验证。源码在构建时按坐标恢复注释，校验三个完整关系图的摘要。上游重新打包同一提交也可能需要重新核验。
-- 入口见 [Go API](../runtime/api.go)、[执行图](../app/cloud38/graph.py)、[投票缓存](../app/cloud37/policy.py)、[只读工具](../app/agent16/mcpserver.py)、[验收断言](../check.py)。源码目录保留模块原有版本名。发行范围为这条可运行链路，历史训练、基准数据和内部实验入口不随包交付。
-- 在未运行过的纯源码目录执行 `python3 -B scan.py .`。在 Git 工作树中先用 `git archive HEAD` 导出到空目录再扫描。三张文档截图按精确路径和已人工复核的 SHA-256 登记。替换图片须重新检查可见内容与 PNG 元数据，更新 `scan.py` 和 `SHA256SUMS`。扫描器拒绝运行态目录、凭据特征、机器路径、危险链接及无法检查的归档。SHA256SUMS 用于识别文件变更，不能替代可信签名。手动 CI 只读取仓库并执行两种配置，不上传运行数据。
+- 入口见 [Go API](../runtime/api.go)、[执行图](../app/durable/entry.py)、[投票缓存](../app/durable/policy.py)、[只读工具](../app/agent16/mcpserver.py)、[验收断言](../check.py)。运行时代码按职责划分，历史快照数据保留原路径。发行范围为这条可运行链路，历史训练、基准数据和内部实验入口不随包交付。
+- 在未运行过的纯源码目录执行 `python3 -B scan.py .`。在 Git 工作树中先用 `git archive HEAD` 导出到空目录再扫描。三张文档截图按精确路径和已人工复核的 SHA-256 登记。替换图片须重新检查可见内容与 PNG 元数据，更新 `scan.py` 和 `SHA256SUMS`。扫描器拒绝运行态目录、凭据特征、机器路径、危险链接及无法检查的归档。SHA256SUMS 用于识别文件变更，不能替代可信签名。CI 在推送、PR 和手动触发时以只读权限执行两种配置，不上传运行数据。
 - 仅适用于受信单用户本地演示。工作台没有多租户认证，内部数据库和队列未配置 TLS。拥有本机 Docker 或集群管理权限的人可以读取实例秘密。不要开放服务端口或公开构建镜像。详见 [第三方声明](../NOTICE.md) 和 [SBOM](../third_party/components.cdx.json)。

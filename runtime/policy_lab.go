@@ -91,7 +91,8 @@ func (s *store) recordRejectedSettle(ctx context.Context, j *job, r reply) error
 	tag, err := s.Exec(ctx, `INSERT INTO ft_events(task_id,worker_id,fence,kind,detail)
 		SELECT task_id,$2,$3,'stale_settle_rejected',jsonb_build_object(
 		'attempted',$4::text,'winner',worker_id,'winner_fence',fence)
-		FROM ft_tasks WHERE task_id=$1 AND status='succeeded' AND worker_id<>$2 AND fence>$3`,
+		FROM (SELECT task_id,worker_id,fence FROM ft_tasks
+              WHERE task_id=$1 AND status='succeeded' AND worker_id<>$2 AND fence>$3 FOR UPDATE) locked`,
 		j.ID, j.Worker, j.Fence, attempted)
 	if err == nil && tag.RowsAffected() != 1 {
 		return errStale

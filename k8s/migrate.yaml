@@ -19,13 +19,13 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
       - name: runtime
-        image: fieldtrace/runtime:release40
+        image: fieldtrace/runtime:release41
         imagePullPolicy: Never
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities: {drop: [ALL]}
-        command: ["sh","-ec","ft38 migrate && exec python -B -m cloud38.graph --setup"]
+        command: ["sh","-ec","ft38 migrate && exec python -B -m durable.entry --setup"]
         env:
         - name: FT_DATABASE_URL
           valueFrom: {secretKeyRef: {name: ft38-app, key: FT_DATABASE_URL}}

@@ -6,10 +6,11 @@ from hashlib import sha256
 import json
 from types import MappingProxyType
 
+from . import snapshots
 from agent_tools import TOOLS as BASE_TOOLS
-from blind12.sources import PINS
-from flow14.constraints import selector
-from flow14.run import OUT, hexdigest, load, path
+from retrieval.sources.sources import PINS
+from retrieval.planning.constraints import selector
+from retrieval.planning.run import OUT, hexdigest, load, path
 
 
 TOOLS = deepcopy(BASE_TOOLS)
@@ -194,6 +195,8 @@ def verify_edge(bundle, edge, entity, target, question='', *, reverse=False):
 
 @lru_cache(maxsize=3)
 def _pinned(slug):
+    if type(slug) is str and snapshots.PATTERN.fullmatch(slug):
+        return snapshots.read(slug)["bundle"]
     if type(slug) is not str or slug not in PINS:
         _reject('unknown source pin')
     file = path(slug)
@@ -223,11 +226,14 @@ def _lines(slug):
             register(part['Evidence'])
             for site in part.get('SourceLines',()):
                 register(site)
-    raw=(OUT/(slug+"-sites.json")).read_bytes()
-    if sha256(raw).hexdigest()!=load(OUT/"manifest.json")["evidence"][slug]:
-        _reject("source projection hash mismatch")
     expected={(file,n) for file,nums in by_file.items() for n in nums}
-    rows=json.loads(raw)
+    if slug in PINS:
+        raw=(OUT/(slug+"-sites.json")).read_bytes()
+        if sha256(raw).hexdigest()!=load(OUT/"manifest.json")["evidence"][slug]:
+            _reject("source projection hash mismatch")
+        rows=json.loads(raw)
+    else:
+        rows=snapshots.read(slug)["sites"]
     items={(f,n):(line,sha256(line.encode("utf8")).hexdigest()) for f,n,line in rows}
     if len(items)!=len(rows) or expected!=items.keys():
         _reject("evidence set mismatch")
@@ -243,7 +249,9 @@ def _source(slug,sites):
         if item is None:
             _reject('unregistered source coordinate')
         out.append(dict(**loc,Text=item[0],SHA256=item[1]))
-    return dict(Status='ok', Commit=PINS[slug][4], Sites=out)
+    if slug in PINS:
+        return dict(Status='ok', Commit=PINS[slug][4], Sites=out)
+    return dict(Status='ok', IndexVersion=snapshots.version(slug), Sites=out)
 
 
 def verify_source(slug,sites,answer):

@@ -2,8 +2,9 @@ x-env: &env
   FT_DATABASE_URL: postgresql://fieldtrace:${FT_APP_PW:?}@pg:5432/fieldtrace?sslmode=disable
   FT_AMQP_URL: amqp://fieldtrace:${FT_MQ_PW:?}@mq:5672/fieldtrace
   FT_QUEUE: fieldtrace.jobs
-  FT37_SCOPE: cloud40
+  FT37_SCOPE: cloud41
   FT_LAB: "${FT_TEST_SWITCH:-0}"
+  FT_OTLP_TRACES_ENDPOINT: "${FT_OTLP_TRACES_ENDPOINT:-}"
   FT_CAPACITY: "16"
   GOMAXPROCS: "2"
 x-runtime: &runtime
@@ -66,7 +67,7 @@ services:
     <<: *runtime
     profiles: [setup]
     environment: *env
-    command: ["sh","-ec","ft38 migrate && exec python -B -m cloud38.graph --setup"]
+    command: ["sh","-ec","ft38 migrate && exec python -B -m durable.entry --setup"]
     mem_limit: 580m
   api:
     <<: *runtime
@@ -106,7 +107,7 @@ services:
       FT_BRIDGE: compose
       FT38_LINK_KEY: ${FT_MASTER:?}
     networks: [data,front]
-    command: ["python","-B","-m","cloud38.model_link","hub"]
+    command: ["python","-B","-m","durable.model_link","hub"]
     ports: ["127.0.0.1:18378:18377"]
     mem_limit: 128m
     init: true

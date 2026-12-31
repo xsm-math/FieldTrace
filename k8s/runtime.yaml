@@ -27,7 +27,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
       - name: runtime
-        image: fieldtrace/runtime:release40
+        image: fieldtrace/runtime:release41
         imagePullPolicy: Never
         securityContext:
           allowPrivilegeEscalation: false
@@ -95,7 +95,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
       - name: runtime
-        image: fieldtrace/runtime:release40
+        image: fieldtrace/runtime:release41
         imagePullPolicy: Never
         securityContext:
           allowPrivilegeEscalation: false

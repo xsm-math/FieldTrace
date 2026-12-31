@@ -6,9 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
+	"regexp"
 	"time"
 )
 
@@ -19,6 +20,10 @@ type graph struct {
 	in  io.WriteCloser
 	out *bufio.Reader
 }
+
+var errGraph = errors.New("graph execution failed")
+var graphErrorCode = regexp.MustCompile("^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+
 type reply struct {
 	OK     bool            `json:"ok"`
 	Error  string          `json:"error"`
@@ -40,7 +45,7 @@ func (g *graph) start(ctx context.Context) error {
 	if exe == "" {
 		exe = "python"
 	}
-	cmd := exec.CommandContext(ctx, exe, "-B", "-u", "-m", "cloud38.graph")
+	cmd := exec.CommandContext(ctx, exe, "-B", "-u", "-m", "durable.entry")
 	cmd.Stderr = os.Stderr
 	// No AMQP credentials are needed in the graph.
 	cmd.Env = append(os.Environ(), "FT_AMQP_URL=")
@@ -124,7 +129,7 @@ func (s *store) work(signal context.Context, url, name string) error {
 		_, err := s.Exec(c, `INSERT INTO ft_workers(worker_id,pid,subscribed) VALUES ($1,$2,$3) ON CONFLICT(worker_id)
   DO UPDATE SET pid=excluded.pid,seen_at=clock_timestamp(),subscribed=excluded.subscribed`, name, pid, subReady.Load())
 		if err != nil && ctx.Err() == nil {
-			log.Printf("heartbeat %s", safeError(err))
+			slog.Warn("worker.heartbeat", "worker_id", name, "error.type", safeError(err))
 		}
 	}
 	stopped := make(chan struct{})
@@ -159,6 +164,8 @@ func (s *store) work(signal context.Context, url, name string) error {
 		}
 		c, endAttempt := startAttempt(c, j)
 		defer func() { endAttempt(err) }()
+		logger := attemptLogger(c, j)
+		logger.Info("worker.claimed", "retry", j.Fence > 1)
 		responses := make(chan reply, 1)
 		go g.invoke(j, responses)
 		// Start heartbeats before the graph's expensive retrieval. Never let a stale
@@ -190,7 +197,7 @@ func (s *store) work(signal context.Context, url, name string) error {
 				if lateProbe(j) && s.latePaused(beat, j) {
 					abandoned = true
 					done()
-					log.Printf("task=%s worker=%s fence=%d late_probe_abandoned", j.ID, name, j.Fence)
+					logger.Warn("worker.late_probe_abandoned")
 					continue
 				}
 				err = s.renew(beat, j)
@@ -207,10 +214,10 @@ func (s *store) work(signal context.Context, url, name string) error {
 					if r.Error == "graph_stream_lost" {
 						g.close()
 					}
-					if r.Error == "" {
+					if !graphErrorCode.MatchString(r.Error) {
 						r.Error = "execution_failure"
 					}
-					log.Printf("task=%s fence=%d graph=%s", j.ID, j.Fence, r.Error)
+					logger.Warn("worker.graph_failed", "error.type", r.Error)
 				}
 				txctx, span := begin(c, "worker.settle", j.ID, "")
 				err = s.settle(txctx, j, r.Result, r.Error)
@@ -219,7 +226,7 @@ func (s *store) work(signal context.Context, url, name string) error {
 					return s.recordRejectedSettle(c, j, r)
 				}
 				if err == nil && !r.OK {
-					err = errors.New("execution failed")
+					err = errGraph
 					return nil
 				}
 				if errors.Is(err, errStale) {

@@ -7,8 +7,8 @@ import string
 
 from agent16.engine import tokenizer, resources
 from agent16.prepared import prepared
-from compress9.index import canon
-from flow15.recall import _terms
+from retrieval.compact.index import canon
+from retrieval.hybrid.recall import _terms
 from .owner_focus import refine
 
 

@@ -18,9 +18,9 @@ MEMBERS, DEPTH = 12000, 4
 # Reviewed screenshots contain only IHDR, IDAT and IEND chunks. Check both
 # path and bytes independently of SHA256SUMS. New pixels need a fresh review.
 REVIEWED_SCREENSHOTS = {
-    "docs/assets/workbench.png": "36b7a2af4ef3c5ea293c0dde43a5d27997a55cc21f25561ec26bb4324e5b0b6d",
-    "docs/assets/clarify.png": "f9de8a4eeaaa9921b1254ddd06d057bb80805445426d352757732041796b2a8e",
-    "docs/assets/recovery.png": "bfa323e10f16b6e36ffdd005e431435d9e1477bc901b09da6b514465389d40ef",
+    "docs/assets/workbench.png": "0bcd8214dc842bde516441287665413bdb3460e36f7fa692013e3e694bf3201c",
+    "docs/assets/clarify.png": "070c3d0852c8a381101b3e84a1dd7c1176eb895dfbd1961de50568541ad0d462",
+    "docs/assets/recovery.png": "c3369c63bf461ea503f45cd0aaa9475cd464478b358632267287cceb16c82b08",
 }
 CACHE = {".data", "__pycache__", ".venv", ".pytest_cache", ".mypy_cache", "node_modules"}
 BIN = {".exe", ".whl", ".dll", ".pyc", ".gguf", ".pt", ".safetensors", ".so", ".o",

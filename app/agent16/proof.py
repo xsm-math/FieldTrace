@@ -9,8 +9,8 @@ coordinates enter an answer.
 from itertools import pairwise
 import json
 
-from flow5.agent import direction
-from flow14.constraints import joins
+from retrieval.joins.binding import direction
+from retrieval.planning.constraints import joins
 
 from .gate import LIMIT, MAX_INPUT, _printed, _tables
 from .tools import _equal, _site, validate_args, verify_edge, verify_field, verify_sites
